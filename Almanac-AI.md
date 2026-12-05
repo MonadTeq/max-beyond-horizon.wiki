@@ -65,7 +65,7 @@ In `start_team` the `TeamKind::Computer` branch splits:
 
 ## 3. The `PlayerDriver` contract
 
-The trait lives in `max-brh/crates/max_drivers`. The contract is a **synchronous poll**:
+The trait lives in `game-client/crates/max_drivers`. The contract is a **synchronous poll**:
 the host calls the driver every frame/phase, all the asynchrony is hidden inside
 the adapter.
 
@@ -344,7 +344,7 @@ The limitations:
 ## 14. The verification
 
 ```sh
-cd max-brh
+cd game-client
 
 cargo nextest run -p max_drivers
 cargo nextest run -p max_ai_llm
@@ -359,10 +359,10 @@ cargo nextest run -p max_drivers --test event_adapter_gates --test bt_driver
 
 ## Sources
 
-- `max-brh-docs/architecture/ai-plugin-design.md` — the contract, the layers, §4.6, §5, §6, §7.1–§7.4, §9.
-- `max-brh-docs/analysis/ai-port-status.md` — the A.1–A.6 port, phase 5, the re-pins, the deviations.
+- `docs/architecture/ai-plugin-design.md` — the contract, the layers, §4.6, §5, §6, §7.1–§7.4, §9.
+- `docs/analysis/ai-port-status.md` — the A.1–A.6 port, phase 5, the re-pins, the deviations.
 - `settings.jsonc` — the `llm` configuration (DeepSeek Flash, the budgets, the reasoning).
-- `max-brh-docs/PLAN.md` §3.1.2.1 — the AI debugging status.
-- `max-brh-docs/development/simulation-invariants.md` — the C1–C7 combat invariants.
-- `max-brh-docs/architecture/client/state-model.md` — the state projection.
-- `max-brh-docs/glossary.md` — the terms (the driver, the observation, the LLM).
+- `docs/PLAN.md` §3.1.2.1 — the AI debugging status.
+- `docs/development/simulation-invariants.md` — the C1–C7 combat invariants.
+- `docs/architecture/client/state-model.md` — the state projection.
+- `docs/glossary.md` — the terms (the driver, the observation, the LLM).

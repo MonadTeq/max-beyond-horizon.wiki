@@ -212,13 +212,13 @@ divergence, recorded in `save-load.md` and `diff-testing-headless.md`.
 
 | Tool | Purpose |
 |---|---|
-| `max-brh-qa-tools/art-bank` | the remaster art bank: extract/quantize/check/seams/freeze/encode |
-| `max-brh-qa-tools/remaster-encode` | building `target/remaster` (`.ktx2` + the manifest) |
-| `max-brh-qa-tools/max-resources-viewer` | viewing and exporting the `MAX.RES` resources |
-| `max-brh-qa-tools/max-resources-exporter` | the batch resource export |
-| `max-brh-qa-tools/r0-measure` | the R0 measurements (VRAM, the HD volume) |
-| `max-brh/tools/*_vectors` | the oracle-formula C++ vectors for the bit-for-bit tests |
-| `max-brh-cicd/scripts/*` | the build, smoke, QA, CI lenses |
+| `qa/tools/art-bank` | the remaster art bank: extract/quantize/check/seams/freeze/encode |
+| `qa/tools/remaster-encode` | building `target/remaster` (`.ktx2` + the manifest) |
+| `qa/tools/max-resources-viewer` | viewing and exporting the `MAX.RES` resources |
+| `qa/tools/max-resources-exporter` | the batch resource export |
+| `qa/tools/r0-measure` | the R0 measurements (VRAM, the HD volume) |
+| `game-client/tools/*_vectors` | the oracle-formula C++ vectors for the bit-for-bit tests |
+| `cicd/scripts/*` | the build, smoke, QA, CI lenses |
 
 ## 8. Where to put the new code
 
@@ -229,23 +229,23 @@ divergence, recorded in `save-load.md` and `diff-testing-headless.md`.
 5. **An external AI** — `max_drivers` (the contract) or `max_ai_llm` (the LLM adapter);
    the engine does not change.
 6. **A test** — by the type: the unit ones in `src/*_tests.rs`, the integration ones in `tests/`,
-   the golden/CRC ones in `max-brh-qa/`.
+   the golden/CRC ones in `qa/`.
 
 If a decision does not fit this scheme, it is a signal to the architect, not a reason
 to break the layer.
 
 ## Sources
 
-- `max-brh-docs/architecture/README.md` — the layers, the scheme, the oracles.
-- `max-brh-docs/architecture/client/README.md`, `plan-modes.md` — the client modes and status.
-- `max-brh-docs/architecture/client/game-universe-facade.md` — `GameUniverse`, `Dispatcher`, `seq`.
-- `max-brh-docs/architecture/client/barrier-flow.md`, `protocol.md`, `state-model.md` — the network and the state.
-- `max-brh-docs/architecture/server/dedicated-server-plan.md`, `protocol-grpc.md`, `lobby-ui.md` — Horizon and the arbiter.
-- `max-brh-docs/architecture/ai-plugin-design.md` §0–§3 — the driver layers and the AI boundaries.
-- `max-brh-docs/development/PLAN-host-mode.md` — the P2P host H1–H5.
-- `max-brh-docs/development/rust-programming-rules.md` — the rules 1–5.
-- `max-brh-docs/development/build.md` — the stack and the features.
-- `max-brh-docs/object-classifier.md`, `domain-map.md` — the classification and the DSL.
-- `max-brh-docs/development/diff-testing-headless.md` — the C++ headless interface, V70/V71.
-- `max-brh-docs/development/save-load.md` — the save format.
-- `max-brh/crates/*/src/lib.rs` — the actual crate boundaries.
+- `docs/architecture/README.md` — the layers, the scheme, the oracles.
+- `docs/architecture/client/README.md`, `plan-modes.md` — the client modes and status.
+- `docs/architecture/client/game-universe-facade.md` — `GameUniverse`, `Dispatcher`, `seq`.
+- `docs/architecture/client/barrier-flow.md`, `protocol.md`, `state-model.md` — the network and the state.
+- `docs/architecture/server/dedicated-server-plan.md`, `protocol-grpc.md`, `lobby-ui.md` — Horizon and the arbiter.
+- `docs/architecture/ai-plugin-design.md` §0–§3 — the driver layers and the AI boundaries.
+- `docs/development/PLAN-host-mode.md` — the P2P host H1–H5.
+- `docs/development/rust-programming-rules.md` — the rules 1–5.
+- `docs/development/build.md` — the stack and the features.
+- `docs/object-classifier.md`, `domain-map.md` — the classification and the DSL.
+- `docs/development/diff-testing-headless.md` — the C++ headless interface, V70/V71.
+- `docs/development/save-load.md` — the save format.
+- `game-client/crates/*/src/lib.rs` — the actual crate boundaries.

@@ -1,16 +1,16 @@
 # Hotkeys
 
 The full list of the M.A.X. : Beyond Rust Horizon keyboard commands, cross-checked with
-the Klei oracle (`max-cpp-port/`, the M.A.X. 1.04 decompilation) and with the original
+the Klei oracle (`origins/max-cpp-port/`, the M.A.X. 1.04 decompilation) and with the original
 game help.
 
-* **The oracle:** `max-cpp-port/src/game_manager.cpp` — `GameManager_ProcessKey`
+* **The oracle:** `origins/max-cpp-port/src/game_manager.cpp` — `GameManager_ProcessKey`
   (`:5364-5827`), `GameManager_ProcessPopupMenuInput` (`:2607-2700`),
   `GameManager_ProcessTextInput` (`:5295-5362`); the popup item composition —
-  `max-cpp-port/src/units_manager.cpp:543-1352`.
-* **The original help:** the `_(ceb6)` string (`max-cpp-port/assets/language.json:2509`;
-  the same string in the DOS binary — `max-original-dasm/01-strings.txt:14551`).
-* **The port:** `max-brh/crates/max_app` — `src/ui.rs` (the session), `src/lib.rs`
+  `origins/max-cpp-port/src/units_manager.cpp:543-1352`.
+* **The original help:** the `_(ceb6)` string (`origins/max-cpp-port/assets/language.json:2509`;
+  the same string in the DOS binary — `origins/max-original-dasm/01-strings.txt:14551`).
+* **The port:** `game-client/crates/max_app` — `src/ui.rs` (the session), `src/lib.rs`
   (`App::unit_command`), `src/unitmenu.rs` (the items and the key mapping).
 
 The statuses:
@@ -71,9 +71,9 @@ letter of the label** (`:2670-2680`) and calls the item's handler (`:2688-2692`)
 So `S` = Sentry, `A` = Attack, `8` = Sentry, `3` = Attack etc. — these are
 the global order hotkeys, not just the open-menu keys.
 
-In the port it is `App::unit_command` (`max-brh/crates/max_app/src/lib.rs`) +
+In the port it is `App::unit_command` (`game-client/crates/max_app/src/lib.rs`) +
 `unitmenu::item_index_by_key` and `unitmenu::accepts_command_keys`
-(`max-brh/crates/max_app/src/unitmenu.rs`). The match is searched over every item
+(`game-client/crates/max_app/src/unitmenu.rs`). The match is searched over every item
 in order (the position **or** the first label letter), as in C++.
 
 ### 2.2 The positional keys (the digits)
@@ -224,12 +224,12 @@ The oracle (`game_manager.cpp:2608-2653`):
 
 | What | Where |
 |---|---|
-| the session keys | `max-brh/crates/max_app/src/ui.rs` (`handle_session_input`, `session_find`, `session_toggle_grid`, `session_client_shortcut`) |
-| the global key order | `max-brh/crates/max_app/src/lib.rs` (`App::unit_command`) |
-| the key and condition mapping | `max-brh/crates/max_app/src/unitmenu.rs` (`item_index_by_key`, `accepts_command_keys`) |
-| the integration tests (the real input) | `max-brh/crates/max_app/tests/hotkeys.rs` — 10 tests: `S` → Sentry, `A`/`3` → Attack, `8`/`9`/`7`/`1`, `E`/`L`/`R`/`B`, `0`, a foreign unit and `Move/INIT`, `Enter` → End Turn, `T` → the chat, `G`/`F`, `Alt+F`, `Alt+X`; `max-brh/crates/max_app/tests/f1_spotted_enemy.rs` — `F1` (the center/selection/message); `turn_selection.rs` — the selection survives the turn end |
-| the unit tests | `max-brh/crates/max_app/src/unitmenu_tests.rs` — the position/letter mapping, the item traversal order, the order-state gates |
-| the QA scenario | `max-brh-qa/scripts/save-load.qa` — the file window moved from `S` to the oracle `Alt+F` |
+| the session keys | `game-client/crates/max_app/src/ui.rs` (`handle_session_input`, `session_find`, `session_toggle_grid`, `session_client_shortcut`) |
+| the global key order | `game-client/crates/max_app/src/lib.rs` (`App::unit_command`) |
+| the key and condition mapping | `game-client/crates/max_app/src/unitmenu.rs` (`item_index_by_key`, `accepts_command_keys`) |
+| the integration tests (the real input) | `game-client/crates/max_app/tests/hotkeys.rs` — 10 tests: `S` → Sentry, `A`/`3` → Attack, `8`/`9`/`7`/`1`, `E`/`L`/`R`/`B`, `0`, a foreign unit and `Move/INIT`, `Enter` → End Turn, `T` → the chat, `G`/`F`, `Alt+F`, `Alt+X`; `game-client/crates/max_app/tests/f1_spotted_enemy.rs` — `F1` (the center/selection/message); `turn_selection.rs` — the selection survives the turn end |
+| the unit tests | `game-client/crates/max_app/src/unitmenu_tests.rs` — the position/letter mapping, the item traversal order, the order-state gates |
+| the QA scenario | `qa/scripts/save-load.qa` — the file window moved from `S` to the oracle `Alt+F` |
 
 The checks:
 
@@ -238,6 +238,6 @@ cargo check --workspace          # green
 cargo nextest run -p max_app     # 1348 tests, 0 failures
 ```
 
-The golden: the `save-load` frames are compared with `max-brh-qa/golden/save-load` — `save-menu`,
+The golden: the `save-load` frames are compared with `qa/golden/save-load` — `save-menu`,
 `save-menu-quit`, `after-load` — 0 pixels of drift; `main-menu` — 0.895 %
 (below the 1 % threshold, the drift is not related to the keys).

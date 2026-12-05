@@ -13,7 +13,7 @@ it checks**. "Green" by itself proves nothing.
 |---|---|---|
 | unit | `#[cfg(test)] #[path = "foo_tests.rs"] mod tests;` in `src/foo.rs` | the private functions and invariants |
 | integration | the crate's `tests/*.rs` | the public API and the scenarios (`GameUniverse`, the network, save/load) |
-| golden / CRC | `max-brh-qa/` (or `tests/golden/`) | the 1:1 visuals and the digests |
+| golden / CRC | `qa/` (or `tests/golden/`) | the 1:1 visuals and the digests |
 | property-based | `tests/` or `#[cfg(test)]` with the "property" mark | the round-trips, the determinism, the channel equivalence |
 
 ### 1.1. Why the tests live in two places
@@ -44,14 +44,14 @@ The `ci` profile writes the JUnit XML into `target/nextest/ci/junit.xml`.
 
 ## 2. CI
 
-### 2.1. `max-brh-cicd/ci.sh`
+### 2.1. `cicd/ci.sh`
 
 The local CI in Docker, the same run as `.github/workflows/ci.yml`:
 
 | Stage | The contents |
 |---|---|
 | 0/4 | the locks: the `max_net` boundary, the English comments, the read-only render |
-| 1/4 | `max-brh`: `cargo check` + `nextest` (default GUI, `sound`, `--no-default-features`) + the doctests |
+| 1/4 | `game-client`: `cargo check` + `nextest` (default GUI, `sound`, `--no-default-features`) + the doctests |
 | 2/4 | `max-brh-server`: `nextest --workspace --retries 2` + the doctests |
 | 3/4 | QA: the 22 `.qa` scenarios + the golden-set comparison |
 | 4/4 | soak: `soak-100.qa` (100 turns, the memory and the profile) + `soak_headless --turns 120` |
@@ -70,10 +70,10 @@ duplicate them, but requires them green before the tag.
 
 ## 3. The QA infrastructure
 
-All QA — in `max-brh-qa/`:
+All QA — in `qa/`:
 
 ```
-max-brh-qa/
+qa/
   README.md        the overview
   plans/           qa-plan.md, golden-triage.md, qa-backlog.md, engine-coverage-plan.md,
                    test-quality-audit.md, defects-manual-1.2.md, manual-test-1.2-1.3.md
@@ -102,9 +102,9 @@ so the whole player path is reproducible without a window.
 ### 3.2. `qa_run`
 
 ```sh
-cd max-brh
+cd game-client
 cargo run -p max_app --no-default-features --example qa_run -- \
-  ../max-brh-qa/scripts/sp-full.qa qa-out/sp
+  ../qa/scripts/sp-full.qa qa-out/sp
 ```
 
 The script is executed by the same `handle_input`/`handle_session_input` as the real
@@ -117,11 +117,11 @@ the actual value.
 
 ```sh
 cargo run -p max_app --no-default-features --example qa_golden_check -- \
-  qa-out/visual ../max-brh-qa/golden
+  qa-out/visual ../qa/golden
 
 # the regeneration — only after a deliberate change and an entry in golden-triage.md
 cargo run -p max_app --no-default-features --example qa_golden_check -- \
-  qa-out/visual ../max-brh-qa/golden --update
+  qa-out/visual ../qa/golden --update
 ```
 
 The threshold: a pixel is changed at `max|Δchannel| > 30`; a frame "drifted" at more than **1 %**
@@ -166,7 +166,7 @@ Each is formalized by a "was/became/delta/reason" table.
 This matters, so as not to mistake someone else's debt for your regression:
 
 - `max_assets::asset_inventory::real_distribution_manifest_matches_the_stage_one_gate`
-  fails on the `max-original/` set (385 635 892 bytes against 385 718 310 in
+  fails on the `origins/max-original/` set (385 635 892 bytes against 385 718 310 in
   the benchmark; a 82 418-byte divergence). The defect is **pre-existing**, not related to
   the `max_assets` changes; the triage is QA's.
 - A part of the golden sets has a pre-existing 1.3–2.9 % drift because of the shooting
@@ -222,34 +222,34 @@ checkable and fail with a clear message.
 
 ```sh
 # everything automatic
-bash max-brh-cicd/ci.sh
+bash cicd/ci.sh
 
 # the core and the client
-cd max-brh
+cd game-client
 cargo nextest run -p max_core --no-default-features
 cargo nextest run -p max_app --no-default-features
 
 # one QA scenario and the golden comparison
 cargo run -p max_app --no-default-features --example qa_run -- \
-  ../max-brh-qa/scripts/allocate.qa qa-out/allocate
+  ../qa/scripts/allocate.qa qa-out/allocate
 cargo run -p max_app --no-default-features --example qa_golden_check -- \
-  qa-out/allocate ../max-brh-qa/golden/allocate
+  qa-out/allocate ../qa/golden/allocate
 
 # the native P2P host
-powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\host-smoke.ps1 -Clients all -Turns 10
+powershell -ExecutionPolicy Bypass -File cicd\scripts\host-smoke.ps1 -Clients all -Turns 10
 ```
 
 ## Sources
 
-- `max-brh-docs/development/test-organization.md` — the test types, the roles, the Q/D/Ar rules.
-- `max-brh-docs/qa/README.md` — the QA process, the goal-closing rule.
-- `max-brh-qa/README.md` — the QA structure, the quick start.
-- `max-brh-qa/plans/qa-plan.md` — the layers, the `.qa` language, the CI integration.
-- `max-brh-qa/plans/golden-triage.md` — the golden triage and re-pin.
-- `max-brh-qa/plans/qa-backlog.md`, `engine-coverage-plan.md`, `test-quality-audit.md`.
-- `max-brh-cicd/ci.sh` — the stages and the run composition.
-- `max-brh-cicd/scripts/host-smoke.ps1`, `host-smoke.sh` — the H5 gate.
-- `max-brh-docs/development/PLAN-host-mode.md` §5 — the P2P gate conditions.
-- `max-brh-docs/development/simulation-invariants.md` — the E/C invariant catalog.
-- `max-brh-docs/architecture/ai-plugin-design.md` §7.1/§7.2/§7.3 — the run numbers and the pre-existing failure.
+- `docs/development/test-organization.md` — the test types, the roles, the Q/D/Ar rules.
+- `docs/qa/README.md` — the QA process, the goal-closing rule.
+- `qa/README.md` — the QA structure, the quick start.
+- `qa/plans/qa-plan.md` — the layers, the `.qa` language, the CI integration.
+- `qa/plans/golden-triage.md` — the golden triage and re-pin.
+- `qa/plans/qa-backlog.md`, `engine-coverage-plan.md`, `test-quality-audit.md`.
+- `cicd/ci.sh` — the stages and the run composition.
+- `cicd/scripts/host-smoke.ps1`, `host-smoke.sh` — the H5 gate.
+- `docs/development/PLAN-host-mode.md` §5 — the P2P gate conditions.
+- `docs/development/simulation-invariants.md` — the E/C invariant catalog.
+- `docs/architecture/ai-plugin-design.md` §7.1/§7.2/§7.3 — the run numbers and the pre-existing failure.
 - `AGENTS.md` item 7 — the test placement.

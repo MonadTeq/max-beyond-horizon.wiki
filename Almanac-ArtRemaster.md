@@ -198,7 +198,7 @@ max-brh-assets/hd/
 ### 7.2. The commands
 
 ```sh
-cd max-brh-qa-tools/art-bank
+cd qa/tools/art-bank
 
 cargo run --release -- extract            # the ×2 and ×4 bank, the mode from recipe.json
 cargo run --release -- extract --scales 4 # only ×4 (the restore)
@@ -273,12 +273,12 @@ corresponding layer's loader; the tag contract is part of the remaster API.
 
 ## Sources
 
-- `max-brh-docs/development/remaster-hd.md` — R0–R7, the modes, the layers, the gates, the risks.
-- `max-brh-docs/development/hd-art-production.md` — the art production, the phases 0–5, the owner decisions.
-- `max-brh-docs/development/asset-storage.md` — the resource storage and loading.
-- `max-brh-docs/development/scaling-quality.md`, `gpu-aa-design.md` — the filters and the AA.
-- `max-brh-docs/development/adaptive-scale.md`, `window-resolutions.md` — the `S` choice and the window.
-- `max-brh-docs/development/r0-measurements.md` — the VRAM and the bank volume.
-- `max-brh-qa-tools/art-bank/README.md` — the commands, the layout, the tags, the gates.
-- `max-brh-docs/PLAN.md` §8 — the remaster track status.
+- `docs/development/remaster-hd.md` — R0–R7, the modes, the layers, the gates, the risks.
+- `docs/development/hd-art-production.md` — the art production, the phases 0–5, the owner decisions.
+- `docs/development/asset-storage.md` — the resource storage and loading.
+- `docs/development/scaling-quality.md`, `gpu-aa-design.md` — the filters and the AA.
+- `docs/development/adaptive-scale.md`, `window-resolutions.md` — the `S` choice and the window.
+- `docs/development/r0-measurements.md` — the VRAM and the bank volume.
+- `qa/tools/art-bank/README.md` — the commands, the layout, the tags, the gates.
+- `docs/PLAN.md` §8 — the remaster track status.
 - `max-brh-assets/hd/portraits/README.md` — the portrait contract.

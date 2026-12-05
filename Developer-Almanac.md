@@ -34,8 +34,8 @@ The project's key feature — **two immutable oracles**:
 
 | Oracle | Directories | Role |
 |---|---|---|
-| **The Interplay Oracle** | `max-original/`, `max-original-dasm/` | the primary source of truth about the game's behavior |
-| **The Klei Oracle** | `max-cpp-port/`, `max-cpp-port-docs/` | a secondary reference: structures, names, logic; contains "own inventions" |
+| **The Interplay Oracle** | `origins/max-original/`, `origins/max-original-dasm/` | the primary source of truth about the game's behavior |
+| **The Klei Oracle** | `origins/max-cpp-port/`, `origins/max-cpp-port-docs/` | a secondary reference: structures, names, logic; contains "own inventions" |
 
 The priority on a mismatch: **the Interplay Oracle → the Klei Oracle → the human**.
 The oracles are read-only; modifying them is forbidden.
@@ -64,15 +64,15 @@ Windows artifact without the CMake SDL3 build.
 
 ### 2.2. The game data
 
-The original data is needed: `max-original/` (`MAX.RES`, `COLOR.PAL`, the `.WRL`
+The original data is needed: `origins/max-original/` (`MAX.RES`, `COLOR.PAL`, the `.WRL`
 maps, the `.SPW` sounds, the saves) and `PATCHES.RES` (the mission data and `SC_UNITS`; in
-the repository it lies in `max-cpp-port/assets/`). The paths are set by the
+the repository it lies in `origins/max-cpp-port/assets/`). The paths are set by the
 `--data-dir`/`--assets-dir` flags, by default they are searched from the repository root.
 
 ### 2.3. The first launch
 
 ```sh
-cd max-brh
+cd game-client
 cargo run -p max_app
 ```
 
@@ -88,11 +88,11 @@ The expected result: the game window, the main menu, **New Game** and
 
 ```sh
 # a quick core run
-cd max-brh
+cd game-client
 cargo nextest run -p max_core
 
 # the full local CI in Docker (tests, QA scenarios, golden, soak)
-bash max-brh-cicd/ci.sh
+bash cicd/ci.sh
 ```
 
 `ci.sh` is the single source of truth for the client tests; `cargo test`
@@ -102,30 +102,30 @@ is used only for the doctests.
 
 | Path | What it is | The status |
 |---|---|---|
-| `max-brh/` | the game client: a Rust workspace (`max_types`, `max_core`, `max_net`, `max_assets`, `max_render`, `max_drivers`, `max_ai_llm`, `max_app`) | our code |
+| `game-client/` | the game client: a Rust workspace (`max_types`, `max_core`, `max_net`, `max_assets`, `max_render`, `max_drivers`, `max_ai_llm`, `max_app`) | our code |
 | `max-brh-server/` | the **Horizon** dedicated server (Rust) | our code |
-| `max-brh-docs/` | the project documentation: the plan, the glossary, the architecture, the development, the analysis | documentation |
-| `max-brh-qa/` | QA: the plans, the test cases, the `.qa` scenarios, the golden frames, the drivers | QA |
-| `max-brh-qa-tools/` | the utilities: `art-bank`, `remaster-encode`, `max-resources-viewer`, `max-resources-exporter`, `r0-measure` | tools |
+| `docs/` | the project documentation: the plan, the glossary, the architecture, the development, the analysis | documentation |
+| `qa/` | QA: the plans, the test cases, the `.qa` scenarios, the golden frames, the drivers | QA |
+| `qa/tools/` | the utilities: `art-bank`, `remaster-encode`, `max-resources-viewer`, `max-resources-exporter`, `r0-measure` | tools |
 | `max-brh-assets/` | the exported original resources; `hd/` — the remaster art bank | data/art |
-| `max-brh-cicd/` | `ci.sh` and the build, smoke, QA scripts | CI/CD |
-| `max-brh-installer/` | the NSIS installer and the Linux distributions | release |
-| `max-brh-vendor/` | the SDL3 vendoring (the `SDL` submodule, the `sdl3`/`sdl3-src` forks) | vendor |
-| `max-cpp-port/`, `max-cpp-port-docs/` | **the Klei Oracle** | read-only |
-| `max-original/`, `max-original-dasm/` | **the Interplay Oracle** | read-only |
+| `cicd/` | `ci.sh` and the build, smoke, QA scripts | CI/CD |
+| `installer/` | the NSIS installer and the Linux distributions | release |
+| `vendor/` | the SDL3 vendoring (the `SDL` submodule, the `sdl3`/`sdl3-src` forks) | vendor |
+| `origins/max-cpp-port/`, `origins/max-cpp-port-docs/` | **the Klei Oracle** | read-only |
+| `origins/max-original/`, `origins/max-original-dasm/` | **the Interplay Oracle** | read-only |
 | `max-unity-client/` | a third-party artifact, not our code | outside the project |
 | `build/`, `bin/`, `target/` | the local artifacts, logs, scripts; `build/release-ui.bat` — the only tracked file in `build/` | outside git (except `build/release-ui.bat`) |
 
 The local helper script `build/release-ui.bat` builds the release client
 with the `tls` feature (SDL3 from source + sound + HTTPS) into
-`max-brh\target\release\max-brh.exe`.
+`game-client\target\release\max-brh.exe`.
 
 ## 4. The build and the launch (briefly)
 
 ### 4.1. The game build (a window)
 
 ```sh
-cd max-brh
+cd game-client
 cargo run -p max_app                      # GUI, SDL3 from source
 cargo run -p max_app --features sound     # + sound
 ```
@@ -133,18 +133,18 @@ cargo run -p max_app --features sound     # + sound
 ### 4.2. The standard Windows artifacts
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-ui.ps1
+powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-ui.ps1
 # bin\release\max_app-0.1.28-alpha-windows-x86_64-ui\max-brh.exe (+ SDL3.dll)
 
-powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-console.ps1
+powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-console.ps1
 # bin\release\max_app-0.1.28-alpha-windows-x86_64\max-brh.exe (the console client build)
 ```
 
 ### 4.3. The headless modes
 
 ```sh
-cd max-brh
-cargo run -p max_app --no-default-features -- --demo ../max-original/SAVE1.CAM --turns 5
+cd game-client
+cargo run -p max_app --no-default-features -- --demo ../origins/max-original/SAVE1.CAM --turns 5
 cargo run -p max_app --no-default-features -- --new-game --world 12 --seed 42 --out frame.ppm
 ```
 
@@ -155,20 +155,20 @@ cargo run -p max_app --no-default-features -- --new-game --world 12 --seed 42 --
 
 ```sh
 docker compose up -d --build          # Horizon
-bash max-brh-cicd/scripts/live-smoke.sh 10   # 2 clients × 10 turns
+bash cicd/scripts/live-smoke.sh 10   # 2 clients × 10 turns
 ```
 
 ### 4.5. The version
 
-The single version source is the `max-brh/Cargo.toml` workspace (`0.1.28-alpha`).
+The single version source is the `game-client/Cargo.toml` workspace (`0.1.28-alpha`).
 The displayed version is `max_app::version::DISPLAY_VERSION` (`0.1.28a`). When
 preparing a release, the versions are synchronized with `CHANGELOG.md` and
-`max-brh-installer/scripts/build-installer.ps1`.
+`installer/scripts/build-installer.ps1`.
 
 ## 5. The minimum rules
 
-1. **The oracles are not modified.** `max-cpp-port/`, `max-original/`,
-   `max-original-dasm/` — read-only.
+1. **The oracles are not modified.** `origins/max-cpp-port/`, `origins/max-original/`,
+   `origins/max-original-dasm/` — read-only.
 2. **Do not invent.** When unsure — stop and ask; in
    the documentation write "to clarify", do not imagine the behavior.
 3. **The truth priority:** the Interplay Oracle → the Klei Oracle → the human.
@@ -178,7 +178,7 @@ preparing a release, the versions are synchronized with `CHANGELOG.md` and
    English, strictly UTF-8 without BOM (the owner decision 2026-12-05). The CI
    lock `check_comments_language.py` guards it.
 6. **Tests — by type:** unit — `#[cfg(test)]` in `src/`; integration — in
-   `tests/`; golden/CRC — in `max-brh-qa/`. No tests other than
+   `tests/`; golden/CRC — in `qa/`. No tests other than
    unit ones in the business-logic files.
 7. **The layers are one-directional:** UI (`max_app`, `max_render`) → Application
    (`max_core`) → Infrastructure (`max_net`, `max_assets`); the reverse dependencies
@@ -194,14 +194,14 @@ preparing a release, the versions are synchronized with `CHANGELOG.md` and
 
 | The question | The canonical document | The Almanac page |
 |---|---|---|
-| What to do and in what order | `max-brh-docs/PLAN.md` | this page |
-| The terms and names | `max-brh-docs/glossary.md` | all pages |
-| The layers, crates, the network, `GameUniverse` | `max-brh-docs/architecture/` | `Almanac-Architecture` |
-| The snapshot, CRC, replay, the re-pin | `max-brh-docs/analysis/ai-port-status.md` | `Almanac-Determinism` |
-| Where and how to write the tests | `max-brh-docs/development/test-organization.md` | `Almanac-Testing` |
-| The remaster and the art bank | `max-brh-docs/development/remaster-hd.md`, `hd-art-production.md` | `Almanac-ArtRemaster` |
-| The AI, the drivers, LLM | `max-brh-docs/architecture/ai-plugin-design.md` | `Almanac-AI` |
-| The build, the installers, the versions | `max-brh-docs/development/distro-installers.md`, `release-checklist.md` | `Almanac-Release` |
+| What to do and in what order | `docs/PLAN.md` | this page |
+| The terms and names | `docs/glossary.md` | all pages |
+| The layers, crates, the network, `GameUniverse` | `docs/architecture/` | `Almanac-Architecture` |
+| The snapshot, CRC, replay, the re-pin | `docs/analysis/ai-port-status.md` | `Almanac-Determinism` |
+| Where and how to write the tests | `docs/development/test-organization.md` | `Almanac-Testing` |
+| The remaster and the art bank | `docs/development/remaster-hd.md`, `hd-art-production.md` | `Almanac-ArtRemaster` |
+| The AI, the drivers, LLM | `docs/architecture/ai-plugin-design.md` | `Almanac-AI` |
+| The build, the installers, the versions | `docs/development/distro-installers.md`, `release-checklist.md` | `Almanac-Release` |
 | The agent and role rules | `AGENTS.md` | this page |
 
 The page links: [[Architecture|Almanac-Architecture]],
@@ -255,13 +255,13 @@ The page links: [[Architecture|Almanac-Architecture]],
 
 ## Sources
 
-- `max-brh-docs/PLAN.md` — the goals, the status, the roadmap, the backlog.
-- `max-brh-docs/glossary.md` — the terms, the oracles, the `max-brh` prefix.
-- `max-brh-docs/style-guide.md` — the documentation style.
-- `max-brh-docs/development/build.md` — the tools, the build, the launch, the features, the stack.
-- `max-brh-docs/development/test-organization.md` — the test placement.
-- `max-brh-docs/development/rust-programming-rules.md` — the rules 1–8 (the layers, the oracles).
+- `docs/PLAN.md` — the goals, the status, the roadmap, the backlog.
+- `docs/glossary.md` — the terms, the oracles, the `game-client` prefix.
+- `docs/style-guide.md` — the documentation style.
+- `docs/development/build.md` — the tools, the build, the launch, the features, the stack.
+- `docs/development/test-organization.md` — the test placement.
+- `docs/development/rust-programming-rules.md` — the rules 1–8 (the layers, the oracles).
 - `AGENTS.md` — the agent roles and the general rules.
 - `CHANGELOG.md` — the `[0.1.28a]` section and the `[Unreleased]` entries.
 - `settings.jsonc` — the presentation and the LLM section.
-- `.gitmodules` — the submodules, incl. `max-brh-wiki`.
+- `.gitmodules` — the submodules, incl. `wiki`.

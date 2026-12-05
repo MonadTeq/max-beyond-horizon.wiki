@@ -8,9 +8,9 @@ bump the version until the owner decides ("do not bump the version before 1.0").
 
 | Place | The value | A note |
 |---|---|---|
-| `max-brh/Cargo.toml` (`[workspace.package]`) | `0.1.28-alpha` | Cargo does not accept `0.1.28a`; the single source |
+| `game-client/Cargo.toml` (`[workspace.package]`) | `0.1.28-alpha` | Cargo does not accept `0.1.28a`; the single source |
 | `max_app::version::DISPLAY_VERSION` | `0.1.28a` | the window title and the launch log |
-| `max-brh-installer/scripts/build-installer.ps1` | `$Version = '0.1.28a'` | the installer version |
+| `installer/scripts/build-installer.ps1` | `$Version = '0.1.28a'` | the installer version |
 | `CHANGELOG.md` | the `## [0.1.28a]` section | the release notes |
 | The tag | `v0.1.28a` | annotated, starts `release.yml` |
 
@@ -30,7 +30,7 @@ tag; the manual run — `workflow_dispatch` with the tag name.
 | `publish` | the unified `SHA256SUMS`, the release notes from `CHANGELOG [0.1.28a]`, the GitHub Release, the asset check | G5.1 |
 
 The mandatory HD remaster (`target/remaster`) is not stored in git: both
-platform jobs build it with the `max-brh-qa-tools/remaster-encode` encoder
+platform jobs build it with the `qa/tools/remaster-encode` encoder
 (`sample` + `encode --verify`), so the packages do not depend on the developer's local
 `target/`.
 
@@ -67,13 +67,13 @@ The release comes with the evidence: `inventory-report.json` (G1),
 ```powershell
 # the release client with TLS (SDL3 from source + sound + HTTPS)
 build\release-ui.bat
-# → max-brh\target\release\max-brh.exe
+# → game-client\target\release\max-brh.exe
 
 # the standard Windows game build (vcpkg SDL3, sound)
-powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-ui.ps1
+powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-ui.ps1
 
 # the console client build (MSVC, native)
-powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-console.ps1
+powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-console.ps1
 ```
 
 `release-ui.bat` calls `cargo build --release -p max_app --features tls` from
@@ -83,25 +83,25 @@ TLS; for a local HTTP proxy it is not required.
 ### 3.2. The Windows installer
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File max-brh-installer\scripts\build-installer.ps1
-# → max-brh-installer\dist\MAX-BRH-0.1.28a-setup.exe (+ build-info.json)
+powershell -ExecutionPolicy Bypass -File installer\scripts\build-installer.ps1
+# → installer\dist\MAX-BRH-0.1.28a-setup.exe (+ build-info.json)
 
 # again, without rebuilding the staging
-powershell -ExecutionPolicy Bypass -File max-brh-installer\scripts\build-installer.ps1 -SkipStage
+powershell -ExecutionPolicy Bypass -File installer\scripts\build-installer.ps1 -SkipStage
 ```
 
 NSIS 3.x is required (`C:\Program Files (x86)\NSIS\makensis.exe`) and PowerShell
-5.1+. The intermediate artifacts — `.tmp/max-brh-installer/{stage,ui}` (outside git).
+5.1+. The intermediate artifacts — `.tmp/installer/{stage,ui}` (outside git).
 
 ### 3.3. The Linux distributions
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File max-brh-installer\scripts\build-linux-distro.ps1
+powershell -ExecutionPolicy Bypass -File installer\scripts\build-linux-distro.ps1
 ```
 
-The build runs in Docker (`max-brh-installer/linux/Dockerfile`: Ubuntu 22.04 + Rust
+The build runs in Docker (`installer/linux/Dockerfile`: Ubuntu 22.04 + Rust
 1.94.0), the packaging — `build-distro.sh`, the gate — `gate-g4.sh`, the artifacts —
-`max-brh-installer/dist/linux/` (outside git). An alternative for the local client:
+`installer/dist/linux/` (outside git). An alternative for the local client:
 
 ```sh
 bash release.sh    # bin/release/max_app-0.1.28-alpha-linux-x86_64.tar.gz
@@ -135,7 +135,7 @@ credits/unit tables.
 
 | # | The requirement | The solution |
 |---|---|---|
-| 1 | The wizard design | the custom UI from the `max-brh-installer/resources/` graphics |
+| 1 | The wizard design | the custom UI from the `installer/resources/` graphics |
 | 2 | The components | one "Game" component (the binary + the data + the mandatory remaster) + the "A Start-menu shortcut" checkbox |
 | 3 | The saves on removal | keep + the "also remove the saves" checkbox (keep by default) |
 | 4 | The wizard languages | RU + EN |
@@ -165,7 +165,7 @@ package.
 | Component | The license | The files |
 |---|---|---|
 | The BRH client (the repository root) | **GPL-3.0-or-later** | `LICENSE` |
-| The `max-brh` workspace (`[workspace.package] license`) | `GPL-3.0-or-later` | `LICENSE` |
+| The `game-client` workspace (`[workspace.package] license`) | `GPL-3.0-or-later` | `LICENSE` |
 | The Horizon server | **GPL-3.0-or-later** + Apache-2.0 for the upstream Horizon | `max-brh-server/LICENSE`, `LICENSE-APACHE`, `THIRD_PARTY_LICENSES.txt` |
 | The game data | © Interplay Productions, 1996; the rights are not transferred | the copyright in the archive's `README.txt` |
 
@@ -188,25 +188,25 @@ The distribution status (the owner decisions 2026-11-28):
 2. **The tag is annotated** and matches `DISPLAY_VERSION`:
    `git tag -a v0.1.28a -m "M.A.X.: Beyond Rust Horizon 0.1.28a"`.
 3. **The regression is green** on the tag commit: `.github/workflows/ci.yml` and
-   `max-brh-cicd/ci.sh` (locally/Docker).
+   `cicd/ci.sh` (locally/Docker).
 4. **The oracles are untouched:**
-   `git status --short max-original max-cpp-port max-original-dasm` — empty.
-5. **The artifacts are not committed:** `bin/`, `target/`, `max-brh-installer/dist/`,
+   `git status --short origins/max-original origins/max-cpp-port origins/max-original-dasm` — empty.
+5. **The artifacts are not committed:** `bin/`, `target/`, `installer/dist/`,
    the local `build/` logs (the exception — the tracked `build/release-ui.bat`).
 6. **The versions are synchronized** at all the §1 points; `Cargo.lock` is updated.
 7. **The release notes** come from `CHANGELOG [0.1.28a]`, not written anew.
 8. The local commit author in this workspace — `sovey`
    (`git config user.name` = `sovey`, `user.email` = `sovey@local.no`).
-9. The Wiki work is done **only in the `max-brh-wiki` submodule**; the main
+9. The Wiki work is done **only in the `wiki` submodule**; the main
    repository is not touched.
 
 ## 7. The release order
 
 1. Update `CHANGELOG.md`: the `## [0.1.28a]` section with the date and the composition.
-2. Synchronize the versions: `max-brh/Cargo.toml` (`0.1.28-alpha`),
+2. Synchronize the versions: `game-client/Cargo.toml` (`0.1.28-alpha`),
    `max_app::version::DISPLAY_VERSION` (`0.1.28a`),
    `build-installer.ps1` (`0.1.28a`); update `Cargo.lock`.
-3. Run the regression: `bash max-brh-cicd/ci.sh` and `ci.yml` on the commit.
+3. Run the regression: `bash cicd/ci.sh` and `ci.yml` on the commit.
 4. Check the oracles and the tree cleanliness.
 5. Create and push the tag:
    ```sh
@@ -234,14 +234,14 @@ The distribution status (the owner decisions 2026-11-28):
 
 ## Sources
 
-- `max-brh-docs/development/distro-installers.md` — the layout, the installers, the stages and the gates.
-- `max-brh-docs/development/release-checklist.md` — the release order, G5.1/G5.2, the artifacts, the limitations.
-- `max-brh-docs/PLAN.md` §1, §7 — the version and the milestones.
+- `docs/development/distro-installers.md` — the layout, the installers, the stages and the gates.
+- `docs/development/release-checklist.md` — the release order, G5.1/G5.2, the artifacts, the limitations.
+- `docs/PLAN.md` §1, §7 — the version and the milestones.
 - `CHANGELOG.md` — `[0.1.28a]` and `[Unreleased]`.
-- `max-brh-installer/README.md` — the installer and Linux-distribution build.
+- `installer/README.md` — the installer and Linux-distribution build.
 - `.github/workflows/release.yml`, `.github/workflows/ci.yml` — the pipelines.
-- `max-brh-cicd/ci.sh`, `max-brh-cicd/scripts/build-windows-*.ps1`, `max-brh-cicd/scripts/host-smoke.*` — the build and the gates.
+- `cicd/ci.sh`, `cicd/scripts/build-windows-*.ps1`, `cicd/scripts/host-smoke.*` — the build and the gates.
 - `build/release-ui.bat` — the local release build with `tls`.
 - `LICENSE`, `max-brh-server/LICENSE`, `max-brh-server/LICENSE-APACHE`, `max-brh-server/THIRD_PARTY_LICENSES.txt`.
-- `max-brh/Cargo.toml` — the workspace version and license.
-- `max-brh-qa-tools/remaster-encode/` — the mandatory remaster in the packages.
+- `game-client/Cargo.toml` — the workspace version and license.
+- `qa/tools/remaster-encode/` — the mandatory remaster in the packages.

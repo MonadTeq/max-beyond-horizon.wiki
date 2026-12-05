@@ -5,7 +5,7 @@ The documentation of the **M.A.X. : Beyond Rust Horizon** (BRH) project: a remak
 Horizon server and an HD remaster as the presentation layer.
 
 The current state — **a deep pre-alpha `0.1.28a`**. The canonical sources —
-the `max-brh-docs/` repository, `AGENTS.md`, `CHANGELOG.md`; the Wiki retells and
+the `docs/` repository, `AGENTS.md`, `CHANGELOG.md`; the Wiki retells and
 links them, but does not replace them.
 
 ## The Developer Almanac

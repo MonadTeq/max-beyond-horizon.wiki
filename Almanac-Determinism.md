@@ -73,11 +73,11 @@ LLM state, the presentation parameters (`S`, `aa`, the window resolution, DPI).
 A re-pin is not "update the numbers to make the tests green". The order:
 
 1. **Confirm the behavior by the oracle.** The truth — the Interplay Oracle
-   (`max-original/` + the disassembler); the Klei Oracle — a secondary reference. If
+   (`origins/max-original/` + the disassembler); the Klei Oracle — a secondary reference. If
    Interplay is ambiguous — a question to the human, not an interpretation.
 2. **Record the reason.** An entry in `analysis/ai-port-status.md`: the date, what
    exactly changed, why (a defect/a port/an owner decision), which scenarios
-   are affected. For golden — an entry in `max-brh-qa/plans/golden-triage.md` with
+   are affected. For golden — an entry in `qa/plans/golden-triage.md` with
    the commit and the reason.
 3. **Update the pins deliberately.** The `*_CRCS` constants in
    `max_core/tests/phase5_ai_determinism.rs` and the `p7` benchmarks change only
@@ -133,8 +133,8 @@ simultaneously and the reason is recorded in `ai-port-status.md`.
 
 | Oracle | Directories | Role |
 |---|---|---|
-| **The Interplay Oracle** | `max-original/`, `max-original-dasm/` | the primary source of truth |
-| **The Klei Oracle** | `max-cpp-port/`, `max-cpp-port-docs/` | the structure, the names, the logic; "own inventions" possible |
+| **The Interplay Oracle** | `origins/max-original/`, `origins/max-original-dasm/` | the primary source of truth |
+| **The Klei Oracle** | `origins/max-cpp-port/`, `origins/max-cpp-port-docs/` | the structure, the names, the logic; "own inventions" possible |
 
 The order on a mismatch: **Interplay → Klei → the human**. If Interplay
 is ambiguous or the data is scarce — stop and ask; choosing an interpretation on your own
@@ -163,7 +163,7 @@ pin the equality **for one seed**: two runs give the same
 ## 9. How to check the determinism
 
 ```sh
-cd max-brh
+cd game-client
 
 # the phase-5 pins and p7
 cargo nextest run -p max_core --test phase5_ai_determinism --test p7
@@ -184,13 +184,13 @@ proves that the HD mode, `aa` and the window geometry do not change
 
 ## Sources
 
-- `max-brh-docs/analysis/ai-port-status.md` — the AI port status, the re-pin history, the D-determinism.
-- `max-brh-docs/architecture/ai-plugin-design.md` §7.1, §7.2, §7.3 — the G1 gates, the pins, the driver determinism.
-- `max-brh-docs/development/simulation-invariants.md` — the E1–E7/C1–C7 catalog.
-- `max-brh-docs/development/rust-programming-rules.md` — the rules 2–3 (the oracles, the purity).
-- `max-brh-docs/glossary.md` §7 — the oracles and the priority.
-- `max-brh-docs/architecture/client/game-universe-facade.md` — `seq`, `snapshot`, `Dispatcher`.
-- `max-brh-docs/architecture/client/state-model.md` — the state and snapshot layout.
-- `max-brh-docs/development/save-load.md` — V70.
-- `max-brh-qa/plans/golden-triage.md` — the golden re-pin rules and examples.
-- `max-brh-docs/development/test-organization.md` — Q5, the golden threshold.
+- `docs/analysis/ai-port-status.md` — the AI port status, the re-pin history, the D-determinism.
+- `docs/architecture/ai-plugin-design.md` §7.1, §7.2, §7.3 — the G1 gates, the pins, the driver determinism.
+- `docs/development/simulation-invariants.md` — the E1–E7/C1–C7 catalog.
+- `docs/development/rust-programming-rules.md` — the rules 2–3 (the oracles, the purity).
+- `docs/glossary.md` §7 — the oracles and the priority.
+- `docs/architecture/client/game-universe-facade.md` — `seq`, `snapshot`, `Dispatcher`.
+- `docs/architecture/client/state-model.md` — the state and snapshot layout.
+- `docs/development/save-load.md` — V70.
+- `qa/plans/golden-triage.md` — the golden re-pin rules and examples.
+- `docs/development/test-organization.md` — Q5, the golden threshold.
