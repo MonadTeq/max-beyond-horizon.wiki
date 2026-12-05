@@ -46,7 +46,7 @@
 | `Alt+S` | быстрое сохранение в последний слот | сессия | `game_manager.cpp:5546-5550` | **есть** |
 | `Alt+Z` | быстрая постройка (debug) | `!NDEBUG` | `game_manager.cpp:5552-5565` | **нет** (debug) |
 | `Alt+X` | выход в главное меню (с подтверждением) | сессия | `game_manager.cpp:5567-5572` | **восстановлено** |
-| `F1` | центрировать/выделить замеченного врага | сессия | `game_manager.cpp:5574-5590` | **нет** (в порте нет «tagged»-юнита; функциональные клавиши не входят в `Key`) |
+| `F1` | центрировать/выделить замеченного врага | сессия | `game_manager.cpp:5574-5590` | **восстановлено** (2026-12-05): `Key::F1` → `session_focus_spotted_enemy`; позиция — из `EnemySpotted` (`GameManager_NotifyEvent`), выделение — пока враг видим, иначе `Tagged unit out of range.` |
 | `Alt+F3` | Task Debugger | `!NDEBUG` | `game_manager.cpp:5592-5596` | **нет** (debug) |
 | `Alt+T` | режим таймера | `!NDEBUG` | `game_manager.cpp:5598-5602` | **нет** (debug) |
 | `Alt+D` | подорвать выделенного | `!NDEBUG` | `game_manager.cpp:5604-5611` | **нет** (debug) |
@@ -181,6 +181,12 @@
   без необходимости открывать попап (оракульный `ProcessPopupMenuInput`).
 * `Enter` — End Turn (раньше открывал чат; чат остался на `T`).
 * `F` — Find, `G` — сетка.
+* `F1` — фокус на последнем замеченном враге (2026-12-05): камера на
+  `GameManager_SpottedEnemyPosition`, выделение видимого врага, иначе сообщение
+  «Tagged unit out of range.».
+* Выделение переживает конец/начало хода (2026-12-05): одиночный игрок
+  сохраняет выбранного юнита через ход ИИ, в hot-seat каждый человек получает
+  своё выделение (`CTInfo::selected_unit`).
 * `Alt+F` — меню файлов, `Alt+X` — выход в меню.
 * `S` — Sentry, `L` — load пункта (раньше — сохранение/загрузка; они остались
   на `Alt+S`/`Alt+L` и `Alt+F`).
@@ -192,8 +198,8 @@
 
 ### 5.2 Не реализовано (и почему)
 
-* `F1`, `F5`–`F8`, `Alt+F5`–`Alt+F8`: модель ввода порта (`ui::Key`) не содержит
-  функциональных клавиш; «tagged unit» и сохранённые позиции экрана не портированы.
+* `F5`–`F8`, `Alt+F5`–`Alt+F8`: модель ввода порта (`ui::Key`) знает только
+  `F1`; сохранённые позиции экрана не портированы.
 * Стрелки как прокрутка карты: в порте карта прокручивается колесом/у края
   экрана; пошаговая прокрутка стрелками не сделана.
 * `Shift+Done`: модификатор Shift не передаётся в сессионный ввод.
@@ -221,7 +227,7 @@
 | сессионные клавиши | `max-brh/crates/max_app/src/ui.rs` (`handle_session_input`, `session_find`, `session_toggle_grid`, `session_client_shortcut`) |
 | глобальный приказ по клавише | `max-brh/crates/max_app/src/lib.rs` (`App::unit_command`) |
 | сопоставление клавиши и условий | `max-brh/crates/max_app/src/unitmenu.rs` (`item_index_by_key`, `accepts_command_keys`) |
-| интеграционные тесты (реальный ввод) | `max-brh/crates/max_app/tests/hotkeys.rs` — 10 тестов: `S` → Sentry, `A`/`3` → Attack, `8`/`9`/`7`/`1`, `E`/`L`/`R`/`B`, `0`, чужой юнит и `Move/INIT`, `Enter` → End Turn, `T` → чат, `G`/`F`, `Alt+F`, `Alt+X` |
+| интеграционные тесты (реальный ввод) | `max-brh/crates/max_app/tests/hotkeys.rs` — 10 тестов: `S` → Sentry, `A`/`3` → Attack, `8`/`9`/`7`/`1`, `E`/`L`/`R`/`B`, `0`, чужой юнит и `Move/INIT`, `Enter` → End Turn, `T` → чат, `G`/`F`, `Alt+F`, `Alt+X`; `max-brh/crates/max_app/tests/f1_spotted_enemy.rs` — `F1` (центр/выделение/сообщение); `turn_selection.rs` — выделение переживает конец хода |
 | unit-тесты | `max-brh/crates/max_app/src/unitmenu_tests.rs` — соответствие позиции/буквы, порядок обхода пунктов, гейты состояний приказов |
 | QA-сценарий | `max-brh-qa/scripts/save-load.qa` — окно файлов переведено с `S` на оракульный `Alt+F` |
 
