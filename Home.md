@@ -1,38 +1,38 @@
 # M.A.X. : Beyond Rust Horizon — Wiki
 
-Документация проекта **M.A.X. : Beyond Rust Horizon** (BRH): ремейк M.A.X.
-(Interplay, 1996) на Rust с детерминированной симуляцией 1:1, выделенным сервером
-Horizon и HD-ремастером как слоем презентации.
+The documentation of the **M.A.X. : Beyond Rust Horizon** (BRH) project: a remake of M.A.X.
+(Interplay, 1996) in Rust with a deterministic 1:1 simulation, the dedicated
+Horizon server and an HD remaster as the presentation layer.
 
-Текущее состояние — **глубокая пре-альфа `0.1.28a`**. Каноничные источники —
-репозиторий `max-brh-docs/`, `AGENTS.md`, `CHANGELOG.md`; Wiki их излагает и
-связывает, но не заменяет.
+The current state — **a deep pre-alpha `0.1.28a`**. The canonical sources —
+the `max-brh-docs/` repository, `AGENTS.md`, `CHANGELOG.md`; the Wiki retells and
+links them, but does not replace them.
 
-## Альманах разработчика
+## The Developer Almanac
 
-Связный справочник для входа в проект: архитектура, детерминизм, тесты,
-ремастер, ИИ и релиз.
+A coherent reference for entering the project: the architecture, determinism, tests,
+the remaster, the AI and the release.
 
-* [[Альманах разработчика|Developer-Almanac]] — главная страница: оглавление и
-  «вход в проект за 30 минут» (структура репозиториев, сборка и запуск,
-  правила-минимум, где что лежит).
-* [[Архитектура|Almanac-Architecture]] — слои `max_core`/`max_app`/`max_net`/
-  `max_render`/`max_assets`/`max_drivers`/`max_ai_llm`, сервер и инструменты;
-  `GameUniverse`, приказы, сеть; презентация против симуляции.
-* [[Детерминизм|Almanac-Determinism]] — снапшот/CRC/replay, правила перепина,
-  что нельзя менять без перепина, оракулы и приоритет Interplay → Klei.
-* [[Тестирование|Almanac-Testing]] — unit/интеграция/golden, `ci.sh`, `qa_run`,
-  `host-smoke`, golden-triage, backlog.
-* [[Ремастер и арт|Almanac-ArtRemaster]] — фазы R0–R7, арт-банк
-  (extract/quantize/check/seams/stability/freeze/encode), HD-банк, гибридный UI,
-  правило «презентация only».
-* [[ИИ и LLM|Almanac-AI]] — `SlotDriver`/`PlayerDriver`/`PlayerView` (FoW),
-  `AiVisibleEvent`, `max_drivers`/`max_ai_llm`, LLM-игрок DeepSeek Flash,
-  подключение своей модели, фолбэк-лестница.
-* [[Релиз|Almanac-Release]] — версии (`0.1.28a`), сборка (`release-ui.bat`),
-  NSIS/Linux/AppImage, GPL-3.0 и Apache-2.0, git-правила.
+* [[The Developer Almanac|Developer-Almanac]] — the main page: the table of contents and
+  the "enter the project in 30 minutes" guide (the repository structure, the build and the run,
+  the minimum rules, where what lies).
+* [[Architecture|Almanac-Architecture]] — the `max_core`/`max_app`/`max_net`/
+  `max_render`/`max_assets`/`max_drivers`/`max_ai_llm` layers, the server and the tools;
+  `GameUniverse`, orders, the network; the presentation vs the simulation.
+* [[Determinism|Almanac-Determinism]] — the snapshot/CRC/replay, the re-pin rules,
+  what cannot be changed without a re-pin, the oracles and the Interplay → Klei priority.
+* [[Testing|Almanac-Testing]] — unit/integration/golden, `ci.sh`, `qa_run`,
+  `host-smoke`, the golden triage, the backlog.
+* [[Remaster and art|Almanac-ArtRemaster]] — the R0–R7 phases, the art bank
+  (extract/quantize/check/seams/stability/freeze/encode), the HD bank, the hybrid UI,
+  the "presentation only" rule.
+* [[AI and LLM|Almanac-AI]] — `SlotDriver`/`PlayerDriver`/`PlayerView` (FoW),
+  `AiVisibleEvent`, `max_drivers`/`max_ai_llm`, the DeepSeek Flash LLM player,
+  plugging your own model, the fallback ladder.
+* [[Release|Almanac-Release]] — the versions (`0.1.28a`), the build (`release-ui.bat`),
+  NSIS/Linux/AppImage, GPL-3.0 and Apache-2.0, the git rules.
 
-## Справочные страницы
+## Reference pages
 
-* [[Горячие клавиши|Hotkeys]] — полный список клавиатурных команд оригинала и
-  статус их восстановления в порте.
+* [[Hotkeys|Hotkeys]] — the full list of the original's keyboard commands and
+  the status of their restoration in the port.

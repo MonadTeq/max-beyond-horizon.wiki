@@ -1,17 +1,17 @@
 M.A.X. : Beyond Rust Horizon
 
-* [[Главная|Home]]
+* [[Home|Home]]
 
-**Альманах разработчика**
+**The Developer Almanac**
 
-* [[Альманах разработчика|Developer-Almanac]]
-* [[Архитектура|Almanac-Architecture]]
-* [[Детерминизм|Almanac-Determinism]]
-* [[Тестирование|Almanac-Testing]]
-* [[Ремастер и арт|Almanac-ArtRemaster]]
-* [[ИИ и LLM|Almanac-AI]]
-* [[Релиз|Almanac-Release]]
+* [[The Developer Almanac|Developer-Almanac]]
+* [[Architecture|Almanac-Architecture]]
+* [[Determinism|Almanac-Determinism]]
+* [[Testing|Almanac-Testing]]
+* [[Remaster and art|Almanac-ArtRemaster]]
+* [[AI and LLM|Almanac-AI]]
+* [[Release|Almanac-Release]]
 
-**Справочники**
+**Reference pages**
 
-* [[Горячие клавиши|Hotkeys]]
+* [[Hotkeys|Hotkeys]]
