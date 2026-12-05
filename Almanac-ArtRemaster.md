@@ -210,7 +210,7 @@ cargo run --release -- stability          # the per-frame palette stability
 cargo run --release -- freeze             # accept the PNGs into the freeze list
 cargo run --release -- portraits          # the portrait directory
 cargo run --release -- encode --verify    # .ktx2 + the manifest, the self-check
-cargo run --release -- check              # the Г0/Г1/Г2/Г2′/Г3/Г5 gates + reproduce ×4
+cargo run --release -- check              # the G0/G1/G2/G2'/G3/G5 gates + reproduce ×4
 ```
 
 `freeze` is the artist/AI edit **acceptance** step, not a generator: it rewrites
@@ -222,15 +222,15 @@ with the freeze list (`reproduce ×4`).
 
 | Gate | What it checks |
 |---|---|
-| Г0 | the PNG on the disk = the accepted source (for the large — the AI ×4) |
-| Г1 | the coverage = the exact nearest of the source silhouette |
-| Г2 | the palette: the indices ⊆ the source frame's |
-| Г2′ | the sprites' lossless transport bit-for-bit |
-| Г3 | the tile seams: 0 torn pairs |
-| Г4 | the encoder determinism (two runs byte-for-byte) |
-| Г5 | the VRAM quota |
-| Г6 | the PixelPerfect byte-for-byte |
-| Г7 | the owner's acceptance per the class recipe |
+| G0 | the PNG on the disk = the accepted source (for the large — the AI ×4) |
+| G1 | the coverage = the exact nearest of the source silhouette |
+| G2 | the palette: the indices ⊆ the source frame's |
+| G2' | the sprites' lossless transport bit-for-bit |
+| G3 | the tile seams: 0 torn pairs |
+| G4 | the encoder determinism (two runs byte-for-byte) |
+| G5 | the VRAM quota |
+| G6 | the PixelPerfect byte-for-byte |
+| G7 | the owner's acceptance per the class recipe |
 
 The bank's final run (release, Windows): **20 742 PNG / 711.7 MiB**; `encode` —
 **38 424 `.ktx2` / 936.3 MiB**, the 16.1 MiB manifest, the SHA-256
