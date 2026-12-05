@@ -90,7 +90,7 @@ qa/
 |---|---|---|
 | 1 | the unit/integration tests | `cargo nextest` |
 | 2 | the full player path without SDL: the menu → the setup → a game → the turns → the victory | `qa_run` |
-| 2.5 | recording a manual game into `.qa` | `max-brh --record my.qa` |
+| 2.5 | recording a manual game into `.qa` | `maxgame --record my.qa` |
 | 3 | the 1:1 visuals (the pixel drift) | `qa_golden_check` |
 | 4 | a live network smoke (2–3 clients × N turns, CRC) | `live-smoke.sh`, `live-smoke-3.sh` |
 | 5 | a real windowed mouse run (Windows) | `ui-test-*.ps1` |

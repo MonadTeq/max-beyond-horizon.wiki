@@ -50,10 +50,10 @@ The release is marked `prerelease` — the project is a pre-alpha.
 
 | File | The source |
 |---|---|
-| `MAX-BRH-0.1.28a-setup.exe` | `build-installer.ps1` (NSIS 3.x, the MUI2 skin) |
+| `MAXGAME-0.1.28a-setup.exe` | `build-installer.ps1` (NSIS 3.x, the MUI2 skin) |
 | `max_app-0.1.28-alpha-windows-x86_64-ui.zip` | `build-windows-ui.ps1` (the name — the Cargo semver) |
-| `max-brh-0.1.28a-linux.tar.xz` | `build-distro.sh` (the smaller of tar.gz/tar.xz) |
-| `MAX-BRH-0.1.28a-x86_64.AppImage` | `build-distro.sh` (appimagetool 1.9.1) |
+| `maxgame-0.1.28a-linux.tar.xz` | `build-distro.sh` (the smaller of tar.gz/tar.xz) |
+| `MAXGAME-0.1.28a-x86_64.AppImage` | `build-distro.sh` (appimagetool 1.9.1) |
 | `SHA256SUMS` | `publish` (all four files) |
 
 The release comes with the evidence: `inventory-report.json` (G1),
@@ -67,7 +67,7 @@ The release comes with the evidence: `inventory-report.json` (G1),
 ```powershell
 # the release client with TLS (SDL3 from source + sound + HTTPS)
 build\release-ui.bat
-# → game-client\target\release\max-brh.exe
+# → game-client\target\release\maxgame.exe
 
 # the standard Windows game build (vcpkg SDL3, sound)
 powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-ui.ps1
@@ -84,7 +84,7 @@ TLS; for a local HTTP proxy it is not required.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\scripts\build-installer.ps1
-# → installer\dist\MAX-BRH-0.1.28a-setup.exe (+ build-info.json)
+# → installer\dist\MAXGAME-0.1.28a-setup.exe (+ build-info.json)
 
 # again, without rebuilding the staging
 powershell -ExecutionPolicy Bypass -File installer\scripts\build-installer.ps1 -SkipStage
@@ -115,8 +115,8 @@ is taken from and saved inside it; the system directories (`%APPDATA%`, `$XDG`,
 
 ```
 <install-dir>/
-  game.exe, SDL3.dll              (Windows; the binary is renamed from max-brh.exe)
-  max-brh, lib/libSDL3.so*        (Linux)
+  game.exe, SDL3.dll              (Windows; the binary is renamed from maxgame.exe)
+  maxgame, lib/libSDL3.so*        (Linux)
   data/   MAX.RES, PATCHES.RES, COLOR.PAL, *.WRL, *.SPW, *.FLC, *.MSC, *.MVE,
           the missions, maxint.json
   remaster/  *.ktx2 + remaster-manifest.json   a mandatory part
@@ -147,11 +147,11 @@ The ARP registry is not used; `uninstall.exe` lies inside the directory; the sil
 
 ### 4.2. Linux
 
-The portable tar archive: the whole directory (`max-brh` + `lib/libSDL3.so.0` with the rpath
+The portable tar archive: the whole directory (`maxgame` + `lib/libSDL3.so.0` with the rpath
 `$ORIGIN/lib` + `data/` (509 files, the sha256 checked) + the mandatory `remaster/` +
 the empty `saves/`/`missions/` + `settings.jsonc` + the licenses + `SHA256SUMS`).
 
-The AppImage: one file, inside `AppRun` + `data/` + `remaster/` + `usr/bin/max-brh`
+The AppImage: one file, inside `AppRun` + `data/` + `remaster/` + `usr/bin/maxgame`
 (the rpath `$ORIGIN/../lib`). The image is read-only, so the game directory is the
 `.AppImage` file's own directory: `layout::detect` honors the `APPIMAGE` variable and sets
 `game_root` there, `AppRun` creates `saves/`/`missions/` next to it, places the

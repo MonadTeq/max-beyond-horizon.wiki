@@ -118,7 +118,7 @@ is used only for the doctests.
 
 The local helper script `build/release-ui.bat` builds the release client
 with the `tls` feature (SDL3 from source + sound + HTTPS) into
-`game-client\target\release\max-brh.exe`.
+`game-client\target\release\maxgame.exe`.
 
 ## 4. The build and the launch (briefly)
 
@@ -134,10 +134,10 @@ cargo run -p max_app --features sound     # + sound
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-ui.ps1
-# bin\release\max_app-0.1.28-alpha-windows-x86_64-ui\max-brh.exe (+ SDL3.dll)
+# bin\release\max_app-0.1.28-alpha-windows-x86_64-ui\maxgame.exe (+ SDL3.dll)
 
 powershell -ExecutionPolicy Bypass -File cicd\scripts\build-windows-console.ps1
-# bin\release\max_app-0.1.28-alpha-windows-x86_64\max-brh.exe (the console client build)
+# bin\release\max_app-0.1.28-alpha-windows-x86_64\maxgame.exe (the console client build)
 ```
 
 ### 4.3. The headless modes
