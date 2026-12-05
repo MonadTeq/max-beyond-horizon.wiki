@@ -107,7 +107,7 @@ is used only for the doctests.
 | `docs/` | the project documentation: the plan, the glossary, the architecture, the development, the analysis | documentation |
 | `qa/` | QA: the plans, the test cases, the `.qa` scenarios, the golden frames, the drivers | QA |
 | `qa/tools/` | the utilities: `art-bank`, `remaster-encode`, `max-resources-viewer`, `max-resources-exporter`, `r0-measure` | tools |
-| `max-brh-assets/` | the exported original resources; `hd/` — the remaster art bank | data/art |
+| `game-assets/` | the exported original resources (`units/`, `effects/`, `ui/`, `misc/`, `text/`); `hd/` — the remaster art bank | data/art |
 | `cicd/` | `ci.sh` and the build, smoke, QA scripts | CI/CD |
 | `installer/` | the NSIS installer and the Linux distributions | release |
 | `vendor/` | the SDL3 vendoring (the `SDL` submodule, the `sdl3`/`sdl3-src` forks) | vendor |

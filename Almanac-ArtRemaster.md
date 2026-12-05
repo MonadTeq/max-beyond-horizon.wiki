@@ -168,7 +168,7 @@ is byte-for-byte the `×S` upscale of the 1:1 text (the R6 golden invariant).
 
 ### 6.5. The portraits
 
-The portraits are moved to the separate `max-brh-assets/hd/portraits/` directory and are not
+The portraits are moved to the separate `game-assets/hd/portraits/` directory and are not
 part of the bank/manifest: the owner remasters them personally. The directory is an identity preview:
 `<RES>/portrait.png` (the static `P_*`, 300×240) and `<RES>/frames/<NNN>.png`
 (the `F_*` → `*.FLC` frames, 128×128), plus `manifest.json` and `README.md`.
@@ -183,7 +183,7 @@ The client substitution is **not wired**: to turn it on, the tags must be added 
 ### 7.1. The layout
 
 ```
-max-brh-assets/hd/
+game-assets/hd/
   sources_x2/<tag>.png      the presentation scale 2  (in git)
   sources_x4/<tag>.png      the presentation scale 4  (in .gitignore, reproducible)
   meta/recipe.json          the method, the counters, the model and the weight SHA-256
@@ -281,4 +281,4 @@ corresponding layer's loader; the tag contract is part of the remaster API.
 - `docs/development/r0-measurements.md` — the VRAM and the bank volume.
 - `qa/tools/art-bank/README.md` — the commands, the layout, the tags, the gates.
 - `docs/PLAN.md` §8 — the remaster track status.
-- `max-brh-assets/hd/portraits/README.md` — the portrait contract.
+- `game-assets/hd/portraits/README.md` — the portrait contract.
