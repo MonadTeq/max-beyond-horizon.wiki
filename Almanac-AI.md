@@ -1,77 +1,77 @@
-# Альманах: ИИ и LLM
+# Almanac: AI and LLM
 
-В проекте два разных ИИ, и их важно не путать:
+The project has two different AIs, and it is important not to confuse them:
 
-1. **Встроенный ИИ** (`AiPlayer`) — часть движка, порт C++-оракула с
-   зафиксированными отклонениями (см. §8). Его состояние входит в снапшот/CRC;
-   поведение бит-в-бит прежнее.
-2. **Внешние драйверы** (`PlayerDriver`) — сменные поставщики приказов: скрипт,
-   дерево решений, LLM. Они влияют на игру **только** через общий канал команд.
+1. **The built-in AI** (`AiPlayer`) — part of the engine, a C++-oracle port with
+   the recorded deviations (see §8). Its state is part of the snapshot/CRC;
+   the behavior is bit-for-bit as before.
+2. **The external drivers** (`PlayerDriver`) — the swappable order providers: a script,
+   a decision tree, an LLM. They affect the game **only** through the common command channel.
 
-Страница описывает контракт драйвера, наблюдение (`PlayerView`), событийный
-поток, LLM-игрока DeepSeek Flash, фолбэк-лестницу и порядок подключения своей
-модели.
+The page describes the driver contract, the observation (`PlayerView`), the event
+stream, the DeepSeek Flash LLM player, the fallback ladder and the way to plug in your own
+model.
 
-## 1. Главный контракт: ИИ — поставщик приказов
+## 1. The main contract: an AI is an order provider
 
-ИИ отдаёт те же `max_types::input::Command`, что и человек:
-`Command → GameUniverse::submit → очередь → tick → events::apply_command`.
+An AI issues the same `max_types::input::Command` as a human:
+`Command → GameUniverse::submit → the queue → tick → events::apply_command`.
 
-Почему так:
+Why so:
 
-- **оракул уже устроен именно так:** в C++ меню и ИИ вызывают один
-  `UnitsManager_SetNewOrder`, который в сети рассылает тот же пакет 08;
-- replay, детерминизм, сеть и валидация достаются бесплатно: приказ драйвера —
-  это вход, который пишется в replay и реплицируется как ввод человека;
-- LLM не получает и не генерирует сырые байты пакетов — только семантические
-  намерения; провод остаётся за `max_net`.
+- **the oracle is already built this way:** in C++ the menu and the AI call one
+  `UnitsManager_SetNewOrder`, which broadcasts the same packet 08 over the network;
+- the replay, the determinism, the network and the validation come free: a driver's order —
+  is the input that is written into the replay and replicated like a human's input;
+- an LLM neither receives nor generates raw packet bytes — only the semantic
+  intents; the wire stays with `max_net`.
 
-Запрещено драйверу: прямая мутация состояния, `state_mut`, `ai_mut`, доступ к
-`GameState::rng`, барьеры (00/01/45/52) и `Seed` (13). Разрешённый чат —
-`Command::Chat` с санитизацией и рейт-лимитом.
+Forbidden to a driver: the direct state mutation, `state_mut`, `ai_mut`, the access to
+`GameState::rng`, the barriers (00/01/45/52) and `Seed` (13). The allowed chat —
+`Command::Chat` with the sanitization and the rate limit.
 
-## 2. Слои
+## 2. The layers
 
 ```
-адаптеры:  builtin            plugin             llm
-           (AiPlayer)         (PlayerDriver)     (max_ai_llm)
-                 │                  │                  │
-                 └──────── Command (тот же, что у человека) ───────┐
-                                                                   ▼
-слой впрыска:  max_drivers — PlayerDriver, PlayerView, DriverHost,
-               фильтр владения, таймауты, фолбэк, манифест
-                                                                   │
-движок:        max_core — lockstep-симуляция; шов TurnEvent::Driver(team)
-                                                                   │
-сеть:          max_net (барьеры 00/52/45/54) → Horizon / headless
+the adapters:  builtin            plugin             llm
+               (AiPlayer)         (PlayerDriver)     (max_ai_llm)
+                     │                  │                  │
+                     └──────── Command (the same as a human's) ───────┐
+                                                                       ▼
+the injection layer:  max_drivers — PlayerDriver, PlayerView, DriverHost,
+                      the ownership filter, the timeouts, the fallback, the manifest
+                                                                       │
+the engine:           max_core — the lockstep simulation; the TurnEvent::Driver(team) seam
+                                                                       │
+the network:          max_net (the 00/52/45/54 barriers) → Horizon / headless
 ```
 
-Правила направления: движок не знает плагины (только «слот ведётся извне»);
-`max_drivers` не знает UI и сеть; адаптеры не знают друг друга; `max_ai_llm` —
-первый-party крейт и в движок не входит.
+The direction rules: the engine does not know the plugins (only "the slot is driven from outside");
+`max_drivers` knows neither the UI nor the network; the adapters do not know each other; `max_ai_llm` —
+a first-party crate and is not part of the engine.
 
-### 2.1. Шов движка
+### 2.1. The engine seam
 
-`GameState` получает рантайм-поле `slot_drivers: [SlotDriver; 4]`
-(`Builtin | External`, по умолчанию `Builtin`). Поле **не входит** в
-снапшот/CRC — это входная конфигурация партии, как seed.
+`GameState` gets the runtime field `slot_drivers: [SlotDriver; 4]`
+(`Builtin | External`, `Builtin` by default). The field is **not part** of
+the snapshot/CRC — it is the game's input configuration, like the seed.
 
-В `start_team` ветка `TeamKind::Computer` раздваивается:
+In `start_team` the `TeamKind::Computer` branch splits:
 
-- `Builtin` → прежний `ai_begin_turn(team)` + `TurnEvent::Computer`;
-- `External` → без `ai_begin_turn`, событие `TurnEvent::Driver(team)`.
+- `Builtin` → the former `ai_begin_turn(team)` + `TurnEvent::Computer`;
+- `External` → without `ai_begin_turn`, the `TurnEvent::Driver(team)` event.
 
-`TeamKind` и формат V70 не меняются.
+`TeamKind` and the V70 format do not change.
 
-## 3. Контракт `PlayerDriver`
+## 3. The `PlayerDriver` contract
 
-Трейт живёт в `max-brh/crates/max_drivers`. Контракт — **синхронный poll**:
-хост вызывает драйвер каждый кадр/фазу, вся асинхронность спрятана внутри
-адаптера.
+The trait lives in `max-brh/crates/max_drivers`. The contract is a **synchronous poll**:
+the host calls the driver every frame/phase, all the asynchrony is hidden inside
+the adapter.
 
 ```rust
 pub trait PlayerDriver: Send {
-    fn api_version(&self) -> u16;                  // 1; метод, а не const
+    fn api_version(&self) -> u16;                  // 1; a method, not a const
     fn configure(&mut self, cfg: &DriverConfig) -> Result<(), DriverError>;
     fn on_phase(&mut self, phase: DriverPhase, view: &PlayerView);
     fn poll(&mut self, view: &PlayerView) -> Vec<Command>;
@@ -81,188 +81,188 @@ pub trait PlayerDriver: Send {
 }
 ```
 
-| Тип | Значения |
+| Type | The values |
 |---|---|
 | `DriverPhase` | `MatchStart`, `SiteSelect`, `Deploy`, `TurnStart`, `TurnTick`, `TurnEnd`, `MatchEnd` |
 | `DriverStatus` | `Ready`, `Working`, `Failed { message }` |
 | `DriverSignal` | `EndTurn`, `Pass` |
 
-Правила:
+The rules:
 
-- `on_phase(TurnStart)` — точка, где TB-драйвер начинает думать; `poll` отдаёт
-  батч порциями; `signal() == EndTurn` закрывает ход;
-- в RT драйвер может слать приказы сразу, стратегию — досылать позже;
-- таймауты — у хоста: `DriverConfig::turn_timeout_polls` (по умолчанию 600
-  опросов ≈ 10 с при 60 Гц), потому что у ядра нет часов;
-- `DriverHost::poll_turn` возвращает `DriverPoll { orders, rejected, signal,
-  outcome }`; приложение кладёт `orders` в ту же очередь, что заполняют меню;
-- `FallbackTurn`/`FallbackMatch` — решение хоста; движковые переходы выполняет
-  приложение (`begin_builtin_fallback`).
+- `on_phase(TurnStart)` — the point where a TB driver starts thinking; `poll` gives
+  the batch in portions; `signal() == EndTurn` closes the turn;
+- in RT a driver may send the orders right away, and the strategy — later;
+- the timeouts are the host's: `DriverConfig::turn_timeout_polls` (600 polls by
+  default ≈ 10 s at 60 Hz), because the core has no clocks;
+- `DriverHost::poll_turn` returns `DriverPoll { orders, rejected, signal,
+  outcome }`; the app puts `orders` into the same queue the menu fills;
+- `FallbackTurn`/`FallbackMatch` — the host's decision; the engine transitions are performed by
+  the app (`begin_builtin_fallback`).
 
-## 4. Наблюдение `PlayerView`
+## 4. The `PlayerView` observation
 
-`max_core::observer::PlayerView` — чистая сериализуемая проекция состояния слота,
-строится из `StateRef`. Режимы:
+`max_core::observer::PlayerView` — a pure serializable projection of the slot's state,
+built from a `StateRef`. The modes:
 
-- **`FogOfWar` (по умолчанию)** — честная проекция: ровно то, что видит человек
-  за этим слотом;
-- **`Full`** — все юниты и ресурсы без тумана, только под dev-флагом
-  `dev-unfair-observer`; в релизной сборке режим недоступен.
+- **`FogOfWar` (default)** — the honest projection: exactly what a human
+  at this slot sees;
+- **`Full`** — all the units and the resources without the fog, only under the
+  `dev-unfair-observer` dev flag; the mode is unavailable in the release build.
 
-Состав (по умолчанию): фаза и таймер; карта `112×112` с видимыми ресурсами;
-свои юниты полной проекцией; видимые чужие; своя экономика и комплексы; темы
-исследований; агрегированная история (`ViewHistory`) для ресинка.
+The composition (by default): the phase and the timer; the `112×112` map with the visible resources;
+one's own units as a full projection; the visible foreign ones; one's own economy and complexes; the research
+topics; the aggregated history (`ViewHistory`) for the resync.
 
-Что **никогда** не попадает в `PlayerView`: `AiState` встроенного ИИ (задачи,
-вес-таблицы, тепловые карты), игровой RNG, чужие `TeamUnits`/исследования,
-UI-поля.
+What **never** gets into `PlayerView`: the built-in AI's `AiState` (the tasks,
+the weight tables, the heat maps), the game RNG, the foreign `TeamUnits`/research,
+the UI fields.
 
-## 5. Событийный поток `AiVisibleEvent`
+## 5. The `AiVisibleEvent` event stream
 
-Снимок и дельта нужны оба: снимок даёт контекст, дельта — быструю реакцию в
-RT-ходе.
+The snapshot and the delta are both needed: the snapshot gives the context, the delta — a fast reaction in
+an RT turn.
 
-- 12 вариантов событий (`Phase`, `EnemySpotted`, `EnemyLost`, `UnitAttacked`,
+- 12 event variants (`Phase`, `EnemySpotted`, `EnemyLost`, `UnitAttacked`,
   `UnitDestroyed`, `Sabotage`, `Production`, `Research`, `Industry`,
-  `MinefieldSpotted`, `Chat`, `OrderRejected`) плюс 2 агрегата;
-- у каждого есть `seq: u64` — детерминированный номер наблюдения, без
-  wall-clock;
-- **инвариант N12:** каждое событие выводимо из `PlayerView(FogOfWar)` в том же
-  `seq`; дельта не добавляет знания сверх снимка;
-- каналы — bounded `crossbeam`, только `try_send`/`try_recv`; переполнение —
-  drop-oldest, счётчик потерь и полный ресинк на границе фазы;
-- поток драйвера — деталь адаптера: спавн в `configure`, join в `shutdown`;
-  паника ловится `catch_unwind` → `Failed` → фолбэк; зависание ловится watchdog
-  (по умолчанию 250 мс);
-- в поток не передаётся ничего, кроме owned DTO: ни `GameState`, ни `StateRef`.
+  `MinefieldSpotted`, `Chat`, `OrderRejected`) plus 2 aggregates;
+- each has a `seq: u64` — a deterministic observation number, without the
+  wall clock;
+- **the N12 invariant:** every event is derivable from `PlayerView(FogOfWar)` at the same
+  `seq`; the delta adds no knowledge beyond the snapshot;
+- the channels — bounded `crossbeam`, only `try_send`/`try_recv`; an overflow —
+  the drop-oldest, the loss counter and a full resync at the phase boundary;
+- the driver's thread is an adapter detail: the spawn in `configure`, the join in `shutdown`;
+  a panic is caught by `catch_unwind` → `Failed` → the fallback; a hang is caught by the watchdog
+  (250 ms by default);
+- nothing but the owned DTOs is passed into the thread: neither `GameState` nor `StateRef`.
 
-## 6. Фильтр владения
+## 6. The ownership filter
 
-Перед `submit` хост прогоняет приказы через чистую функцию:
+Before the `submit` the host runs the orders through a pure function:
 
-1. `Order`/`Move`/`MoveFinished`/`Stop`/`UpgradeUnit`/`Rename` — только свои
-   юниты;
-2. `ComplexOrder`/`ComplexSummary`/`TeamState`/`UpgradeUnitType` — только своя
-   команда;
-3. `FinishedTurn` — только за свой слот;
-4. барьеры и `Seed` отбрасываются всегда; `Chat` — только за свой слот, с
-   лимитом (по умолчанию ≤ 2 реплики на ход) и санитизацией строки;
-5. рейт-лимит: `max_orders_per_turn` (по умолчанию 512) и лимит длины пути.
+1. `Order`/`Move`/`MoveFinished`/`Stop`/`UpgradeUnit`/`Rename` — only one's own
+   units;
+2. `ComplexOrder`/`ComplexSummary`/`TeamState`/`UpgradeUnitType` — only one's own
+   team;
+3. `FinishedTurn` — only for one's own slot;
+4. the barriers and `Seed` are always dropped; `Chat` — only for one's own slot, with
+   the limit (≤ 2 replies per turn by default) and the string sanitization;
+5. the rate limit: `max_orders_per_turn` (512 by default) and the path-length limit.
 
-Дальше работает обычная валидация движка (`apply_command`), как для человека.
+Then the engine's ordinary validation (`apply_command`) works, as for a human.
 
-## 7. Фолбэк-лестница
+## 7. The fallback ladder
 
-Настраивается на слот:
+It is configured per slot:
 
-| Ступень | Поведение |
+| Step | The behavior |
 |---|---|
-| `Pass` | ход закрывается без приказов (юниты стоят/дозор) |
-| `BuiltinForTurn` | однократный `ai_begin_turn(team)`: встроенный ИИ ведёт **этот** ход; на следующем ходу слот снова у драйвера |
-| `BuiltinForMatch` | слот навсегда переключается на встроенный ИИ, в UI и логе фиксируется замена |
+| `Pass` | the turn closes without the orders (the units stand/sentry) |
+| `BuiltinForTurn` | a one-shot `ai_begin_turn(team)`: the built-in AI drives **this** turn; on the next turn the slot is the driver's again |
+| `BuiltinForMatch` | the slot switches to the built-in AI for good, the UI and the log record the substitution |
 
-Триггеры: таймаут TB-батча, `DriverStatus::Failed`, ошибка API/сети LLM,
-превышение бюджета партии. По умолчанию — `BuiltinForTurn` (решение владельца
-2026-12-01): одиночная партия остаётся играбельной.
+The triggers: a TB-batch timeout, `DriverStatus::Failed`, an LLM API/network error,
+a match-budget overflow. The default — `BuiltinForTurn` (the owner decision
+2026-12-01): a single-player game stays playable.
 
-## 8. Встроенный ИИ: порт и отступления
+## 8. The built-in AI: the port and the deviations
 
-Порт выполнен фазами A.1–A.6 (`analysis/ai-port-status.md`):
+The port is done in the A.1–A.6 phases (`analysis/ai-port-status.md`):
 
-| Фаза | Что портировано |
+| Phase | What is ported |
 |---|---|
-| A.1 | вес-таблицы (18 таблиц), состав армии |
-| A.2 | выбор стратегии и точки высадки |
-| A.3 | производство и стройка (`PlanNextBuildJob`, `UpdateMiningNeeds`, `CheckPower`, `CheckWorkers`) |
-| A.4 | бой: резерв, наступление, `TaskKillUnit`, `EvaluateAttackReadiness` |
-| A.5 | исследования и апгрейды (`DetermineResearchProjects`, `ChooseUpgrade`) |
-| A.6 | разведка и флот (`TaskExplore`, `TaskTransport`, `AttemptTransport`) |
+| A.1 | the weight tables (18 tables), the army composition |
+| A.2 | the strategy and landing-point choice |
+| A.3 | the production and the building (`PlanNextBuildJob`, `UpdateMiningNeeds`, `CheckPower`, `CheckWorkers`) |
+| A.4 | the combat: the reserve, the offense, `TaskKillUnit`, `EvaluateAttackReadiness` |
+| A.5 | the research and the upgrades (`DetermineResearchProjects`, `ChooseUpgrade`) |
+| A.6 | the recon and the fleet (`TaskExplore`, `TaskTransport`, `AttemptTransport`) |
 
-Осознанные отклонения: нет `TransporterMap`; `EvaluateAssault` целиком и слияние
-атак (`CopyTargets`) не портированы; `TaskSupportAttack` не создаётся при >5
-вторичных целях; кольцевой обход вместо спиральных курсоров; `FASTBOAT`
-добавлен в запросы `TaskExplore` (в C++ конструктор его не выставляет, иначе
-морская разведка не запрашивается). Отклонения не «долг по недосмотру», а
-зафиксированные решения; при необходимости дозакрываются отдельной задачей.
+The deliberate deviations: no `TransporterMap`; `EvaluateAssault` entirely and the attack
+merge (`CopyTargets`) are not ported; `TaskSupportAttack` is not created at >5
+secondary targets; the ring detour instead of the spiral cursors; `FASTBOAT`
+added to the `TaskExplore` requests (in C++ the constructor does not set it, otherwise
+the naval recon is never requested). The deviations are not a "debt by oversight", but
+recorded decisions; if needed they are closed by a separate task.
 
-Детерминизм: для одного seed прогон бит-в-бит; два прогона дают одинаковые
+The determinism: for one seed the run is bit-for-bit; two runs give the same
 `snapshot_bytes`, `state_checksum`, `replay_digest_crc`, `state_digest`.
-Открытый вопрос владельцу: достаточно ли «та же стратегия, другой seed-путь» до
-полного порта.
+An open question to the owner: whether "the same strategy, a different seed path" suffices until
+the full port.
 
-## 9. LLM-путь (`max_ai_llm`)
+## 9. The LLM path (`max_ai_llm`)
 
-Крейт зависит только от `max_core`/`max_types`/`max_drivers`, `serde`/
-`serde_json` и `crossbeam-channel`. HTTP-клиент — собственный минимальный
-HTTP/1.1, без async-рантайма; TLS — opt-in фича `tls` (`rustls`), в дефолтной
-сборке `https://` отвергается на `configure`.
+The crate depends only on `max_core`/`max_types`/`max_drivers`, `serde`/
+`serde_json` and `crossbeam-channel`. The HTTP client is an in-house minimal
+HTTP/1.1, without an async runtime; TLS is the opt-in `tls` feature (`rustls`), in the default
+build `https://` is rejected at `configure`.
 
-### 9.1. Промпт
+### 9.1. The prompt
 
-`PlayerView(FogOfWar)` + журнал событий + агрегаты сжимаются в компактную
-текстовую форму: RLE-карта `112×112` с окном вокруг своих юнитов, свои юниты со
-статами, видимые враги, экономика, исследования, последние события, доступные
-приказы (tool-схема). Бюджет входа на ход (по умолчанию ~8К токенов) с лестницей
-обрезки: сначала события, затем дальние юниты, затем кольца карты. Если бюджет
-недостижим — `Pass` без запроса.
+`PlayerView(FogOfWar)` + the event journal + the aggregates are compressed into a compact
+text form: the `112×112` RLE map with the window around one's own units, one's own units with
+the stats, the visible enemies, the economy, the research, the last events, the available
+orders (the tool schema). The per-turn input budget (~8K tokens by default) with the trim
+ladder: first the events, then the far units, then the map rings. If the budget
+is unreachable — a `Pass` without a request.
 
-В промпт идут только канонические токены типов (`TANK`, `LIGHTPLT`) и id;
-пользовательских имён (переименования) там нет. Свободные строки (чат,
-industry) нейтрализуются и ограничиваются 60 символами.
+Only the canonical type tokens (`TANK`, `LIGHTPLT`) and the ids go into the prompt;
+the user names (the renames) are not there. The free strings (the chat,
+the industry) are neutralized and capped at 60 characters.
 
-### 9.2. Ответ
+### 9.2. The reply
 
-Ответ принимается строго как tool-calls. Первый набор — 8 инструментов
-(`move`, `attack`, `build`, `allocate`, `stop`, …). Каждый вызов проходит:
+The reply is accepted strictly as tool calls. The first set — 8 tools
+(`move`, `attack`, `build`, `allocate`, `stop`, …). Every call passes through:
 
-1. парсинг схемы (незнакомый tool/поле — отброс с причиной);
-2. семантическую проверку (юнит свой, жив, приказ допустим для типа, цель
-   легальна);
-3. сборку `Command` через общие конструкторы `max_core::order_build`
-   (P1–P5), как это делает меню человека;
-4. фильтр владения и рейт-лимиты.
+1. the schema parse (an unknown tool/field — a drop with the reason);
+2. the semantic check (the unit is one's own, alive, the order is valid for the type, the target
+   is legal);
+3. the `Command` assembly through the common `max_core::order_build` constructors
+   (P1–P5), as the human's menu does;
+4. the ownership filter and the rate limits.
 
-Тула `upgrade` в первом наборе нет: пакет 10 требует 13-значной таблицы
-апгрейдов, которой нет в `PlayerView`; до её добавления `upgrade` отбрасывается.
+There is no `upgrade` tool in the first set: packet 10 requires the 13-digit upgrade
+table, which is not in `PlayerView`; until it is added, `upgrade` is dropped.
 
-### 9.3. Режимы и гибрид
+### 9.3. The modes and the hybrid
 
-`mode`: `turn_based` (один батч на ход), `real_time` (поток в окне хода),
-`hybrid`. В гибриде LLM отдаёт стратегический план (`StrategyPlan`), а
-детерминированный `DeterministicMicro` исполняет его по одному приказу за опрос.
-Отдельного тула `plan` нет: модель отвечает обычными тулами, адаптер складывает
-их в план.
+`mode`: `turn_based` (one batch per turn), `real_time` (a stream in the turn window),
+`hybrid`. In the hybrid the LLM gives the strategic plan (`StrategyPlan`), and
+the deterministic `DeterministicMicro` executes it one order per poll.
+There is no separate `plan` tool: the model replies with the ordinary tools, the adapter folds
+them into the plan.
 
-### 9.4. Размышления (thinking)
+### 9.4. The reasoning (thinking)
 
-Решение владельца 2026-12-02: размышления — **диагностика, а не приказ**.
+The owner decision 2026-12-02: the reasoning is **a diagnostic, not an order**.
 
-- конфиг на слот: `show_reasoning`, `reasoning_effort` (`low`/`high`),
+- the per-slot config: `show_reasoning`, `reasoning_effort` (`low`/`high`),
   `budget.max_reasoning_tokens_per_turn`;
-- запрос дополняется `"thinking": {"type": "enabled"}` и `reasoning_effort`;
-  `temperature` в thinking-режиме **не отправляется** (провайдер её игнорирует);
-- `reasoning_content` разбирается и идёт в `DriverReport.reasoning` и отдельную
-  запись игрового лога «AI thinking», не в `Command::Chat`;
-- команды строятся только из `tool_calls`; ответ «только размышления» — `Pass`
-  без команд;
-- reasoning-токены считаются отдельно (поле `reasoning_tokens` в
-  `completion_tokens_details`); перерасход — трасса обрезается, ход закрывается
-  `Pass` без нового запроса.
+- the request is extended with `"thinking": {"type": "enabled"}` and `reasoning_effort`;
+  `temperature` in the thinking mode is **not sent** (the provider ignores it);
+- `reasoning_content` is parsed and goes into `DriverReport.reasoning` and a separate
+  game-log "AI thinking" entry, not into `Command::Chat`;
+- the commands are built only from `tool_calls`; a "reasoning only" reply — a `Pass`
+  without commands;
+- the reasoning tokens are counted separately (the `reasoning_tokens` field in
+  `completion_tokens_details`); an overspend — the trace is trimmed, the turn is closed
+  with a `Pass` without a new request.
 
-Стриминговый путь (`stream: true`) не реализован — решение владельца «сначала
-не-стриминговый путь».
+The streaming path (`stream: true`) is not implemented — the owner's decision "the
+non-streaming path first".
 
-## 10. LLM-игрок DeepSeek Flash
+## 10. The DeepSeek Flash LLM player
 
-Конфигурация по умолчанию — `settings.jsonc`, секция `llm`:
+The default configuration — `settings.jsonc`, the `llm` section:
 
-| Параметр | Значение |
+| Parameter | The value |
 |---|---|
 | `provider.base_url` | `https://api.deepseek.com` |
-| `provider.model` | `deepseek-flash` (дефолтная модель LLM-игрока, решение владельца 2026-12-02) |
-| `provider.api_key_env` | `DEEPSEEK_API_KEY` (сам ключ в репозитории не хранится) |
-| `provider.temperature` | `0.0` (для обычного режима) |
-| `provider.max_output_tokens` | `4096` (reasoning-токены входят в лимит, нужен запас для tool_calls) |
+| `provider.model` | `deepseek-flash` (the LLM player's default model, the owner decision 2026-12-02) |
+| `provider.api_key_env` | `DEEPSEEK_API_KEY` (the key itself is not stored in the repository) |
+| `provider.temperature` | `0.0` (for the ordinary mode) |
+| `provider.max_output_tokens` | `4096` (the reasoning tokens count toward the limit, a reserve for the tool_calls is needed) |
 | `provider.show_reasoning` | `true` |
 | `provider.reasoning_effort` | `"low"` |
 | `provider.request_timeout_ms` | `60000` |
@@ -273,75 +273,75 @@ industry) нейтрализуются и ограничиваются 60 сим
 | `budget.max_calls_per_match` | `400` |
 | `budget.max_reasoning_tokens_per_turn` | `2048` |
 
-Ключ задаётся переменной окружения:
+The key is set by an environment variable:
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
 ```
 
-Литеральный `api_key` допустим только в локальном файле, не попадающем в git
-(например, `settings.local.jsonc`, запуск с `--settings`).
+A literal `api_key` is allowed only in a local file that does not go into git
+(e.g. `settings.local.jsonc`, a launch with `--settings`).
 
-HTTPS требует фичи `tls`: release-сборка и smoke-скрипт собираются с ней
-(`build/release-ui.bat`); для локального прокси (Ollama/vLLM) по `http://` TLS
-не нужен.
+HTTPS requires the `tls` feature: the release build and the smoke script are built with it
+(`build/release-ui.bat`); for a local proxy (Ollama/vLLM) over `http://` no TLS
+is needed.
 
-## 11. Как подключить свою модель
+## 11. How to plug in your own model
 
-1. Убедиться, что провайдер совместим с OpenAI `chat/completions` и умеет
-   tool-calls.
-2. Добавить провайдера в `settings.jsonc`:
-   - `llm.default` — модель по умолчанию;
-   - `llm.slots` — переопределение на слот (`RED`/`GREEN`/`BLUE`/`YELLOW`),
-     включая `base_url`, `model`, `api_key_env`, `show_reasoning`.
-3. Задать бюджет на ход/партию и лимит вызовов; иначе партия может «съесть»
-   стоимость.
-4. Для `https://` собрать с `--features tls`; для локального прокси оставить
+1. Make sure the provider is OpenAI `chat/completions`-compatible and can do
+   the tool calls.
+2. Add the provider to `settings.jsonc`:
+   - `llm.default` — the default model;
+   - `llm.slots` — the per-slot override (`RED`/`GREEN`/`BLUE`/`YELLOW`),
+     incl. `base_url`, `model`, `api_key_env`, `show_reasoning`.
+3. Set the per-turn/match budget and the call limit; otherwise the game may "eat up"
+   the cost.
+4. For `https://` build with `--features tls`; for a local proxy keep
    `http://`.
-5. Проверить фолбэк: отключить провайдера и убедиться, что слот уходит в
-   `BuiltinForTurn`, партия продолжается.
-6. Записать модель и параметры в отчёт/лог: версия модели входит в заголовок
-   replay (`CommandLog`), потому что сила ИИ между партиями может меняться.
+5. Check the fallback: switch the provider off and make sure the slot goes into
+   `BuiltinForTurn`, the game continues.
+6. Record the model and the parameters in the report/log: the model version is part of the replay
+   header (`CommandLog`), because the AI strength may change between the games.
 
-Имя LLM-игрока в UI — название модели (решение владельца 2026-12-01). id
-драйвера — `llm.<model>.<slot>`.
+The LLM player's name in the UI is the model name (the owner decision 2026-12-01). The driver
+id — `llm.<model>.<slot>`.
 
-## 12. Статус и ограничения
+## 12. The status and the limitations
 
-| Что | Состояние |
+| What | The state |
 |---|---|
-| Ф1: контракт, шов, `PlayerView`, `max_drivers`, scripted-драйвер | реализовано (2026-12-01) |
-| Ф2: событийный поток `AiVisibleEvent`, BT-драйвер, каналы, watchdog | реализовано (2026-12-02) |
-| Ф2: LLM-путь (`max_ai_llm`) | реализовано (2026-12-02) |
-| Ф2.2: режим размышлений (в документе — §7.4) | реализовано (2026-12-02) |
-| Ф3: серверный бот (`max_bots`) | проект |
-| Ф4: сторонние WASM-плагины | проект |
+| Ф1: the contract, the seam, `PlayerView`, `max_drivers`, the scripted driver | implemented (2026-12-01) |
+| Ф2: the `AiVisibleEvent` event stream, the BT driver, the channels, the watchdog | implemented (2026-12-02) |
+| Ф2: the LLM path (`max_ai_llm`) | implemented (2026-12-02) |
+| Ф2.2: the reasoning mode (in the document — §7.4) | implemented (2026-12-02) |
+| Ф3: the server bot (`max_bots`) | a project |
+| Ф4: the third-party WASM plugins | a project |
 
-Ограничения:
+The limitations:
 
-- UI-путь выбора LLM-модели в меню по проекту числится отложенным («регистрация
-  `llm.*` в `max_app` — не делалась»); при этом шаблон `settings.jsonc` уже
-  описывает цикл `builtin → plugin → llm.<модель>` и бейдж модели. Фактическое
-  состояние UI-пути **уточнить**.
-- Ручной прогон «человек против LLM до победы/поражения» на реальном провайдере
-  не выполнялся: гейты задачи идут на mock-сервере.
-- Файловый формат `CommandLog` (заголовок replay) и персистентность конфигурации
-  драйверов отложены.
-- Персистентность `team_drivers` в `MXLS`/V70 не сделана: после загрузки сейва
-  слоты ведёт `builtin`.
+- The in-menu LLM-model selection UI path is listed as deferred in the project ("the
+  `llm.*` registration in `max_app` — was not done"); meanwhile the `settings.jsonc` template already
+  describes the `builtin → plugin → llm.<model>` cycle and the model badge. The actual
+  UI-path state **to clarify**.
+- The "human vs LLM to the victory/defeat" manual run on a real provider
+  was not performed: the task's gates run on a mock server.
+- The `CommandLog` file format (the replay header) and the driver-configuration
+  persistence are deferred.
+- The `team_drivers` persistence in `MXLS`/V70 is not done: after a save load
+  the slots are driven by `builtin`.
 
-## 13. Безопасность промпта
+## 13. The prompt security
 
-- В промпт — только канонические имена типов и id; пользовательские строки
-  нейтрализуются (промпт-инъекция через переименования).
-- API-ключ живёт в конфигурации хоста и в промпт не попадает; адаптер не имеет
-  доступа к файлам/сети вне API-клиента.
-- Даже «злой» ответ ограничен фильтром владения и правилами игры: чужой юнит
-  или нарушение фазы отбрасываются.
-- `Full`-наблюдение в релизе недоступен; честность сетевого бота обеспечивает
-  фильтр проекции.
+- Only the canonical type names and the ids go into the prompt; the user strings
+  are neutralized (a prompt injection through the renames).
+- The API key lives in the host configuration and does not get into the prompt; the adapter has
+  no access to the files/network outside the API client.
+- Even a "malicious" reply is bounded by the ownership filter and the game rules: a foreign unit
+  or a phase violation is dropped.
+- The `Full` observation is unavailable in the release; the network bot's honesty is ensured by
+  the projection filter.
 
-## 14. Проверка
+## 14. The verification
 
 ```sh
 cd max-brh
@@ -349,20 +349,20 @@ cd max-brh
 cargo nextest run -p max_drivers
 cargo nextest run -p max_ai_llm
 
-# шов и CRC-пины
+# the seam and the CRC pins
 cargo nextest run -p max_core --test driver_slot --test observer \
   --test phase5_ai_determinism --test p7
 
-# событийный поток и RNG драйвера
+# the event stream and the driver RNG
 cargo nextest run -p max_drivers --test event_adapter_gates --test bt_driver
 ```
 
-## Источники
+## Sources
 
-- `max-brh-docs/architecture/ai-plugin-design.md` — контракт, слои, §4.6, §5, §6, §7.1–§7.4, §9.
-- `max-brh-docs/analysis/ai-port-status.md` — порт A.1–A.6, фаза 5, перепины, отклонения.
-- `settings.jsonc` — конфигурация `llm` (DeepSeek Flash, бюджеты, reasoning).
-- `max-brh-docs/PLAN.md` §3.1.2.1 — статус отладки ИИ.
-- `max-brh-docs/development/simulation-invariants.md` — боевые инварианты C1–C7.
-- `max-brh-docs/architecture/client/state-model.md` — проекция состояния.
-- `max-brh-docs/glossary.md` — термины (драйвер, наблюдение, LLM).
+- `max-brh-docs/architecture/ai-plugin-design.md` — the contract, the layers, §4.6, §5, §6, §7.1–§7.4, §9.
+- `max-brh-docs/analysis/ai-port-status.md` — the A.1–A.6 port, phase 5, the re-pins, the deviations.
+- `settings.jsonc` — the `llm` configuration (DeepSeek Flash, the budgets, the reasoning).
+- `max-brh-docs/PLAN.md` §3.1.2.1 — the AI debugging status.
+- `max-brh-docs/development/simulation-invariants.md` — the C1–C7 combat invariants.
+- `max-brh-docs/architecture/client/state-model.md` — the state projection.
+- `max-brh-docs/glossary.md` — the terms (the driver, the observation, the LLM).
