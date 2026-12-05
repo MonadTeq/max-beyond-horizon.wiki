@@ -1,44 +1,44 @@
-# Альманах: архитектура
+# Almanac: architecture
 
-Страница описывает устройство проекта: слои и крейты, границы симуляции и
-презентации, путь приказа, сетевую модель, сервер и инструменты. Это карта, по
-которой принимается решение «куда положить новый код».
+The page describes the project's design: the layers and crates, the simulation/presentation
+boundaries, the order path, the network model, the server and the tools. It is the map by
+which the "where to put the new code" decision is made.
 
-## 1. Слои и крейты
+## 1. The layers and crates
 
-Проект следует строгой слоёной структуре с зависимостями только вниз:
+The project follows a strict layered structure with dependencies only downward:
 
 ```
 UI            max_app, max_render
                  │
 Application   max_core
                  │
-Infrastructure max_net, max_assets, max_types (общий нижний слой)
+Infrastructure max_net, max_assets, max_types (the common bottom layer)
 ```
 
-Правило 5 `rust-programming-rules.md` закрепляет: `max_app`/`max_render` зависят
-от `max_core`/`max_net`/`max_assets`, но не наоборот; `max_core` никогда не
-зависит от UI. Правило 4 добавляет: прикладной слой не зависит от слоя
-представления ни при каких условиях.
+`rust-programming-rules.md` rule 5 pins: `max_app`/`max_render` depend
+on `max_core`/`max_net`/`max_assets`, but not vice versa; `max_core` never
+depends on the UI. Rule 4 adds: the application layer does not depend on the
+presentation layer under any conditions.
 
-| Крейт | Слой | Назначение | Ключевое содержимое |
+| Crate | Layer | Purpose | The key contents |
 |---|---|---|---|
-| `max_types` | Infrastructure (нижний) | общие доменные и протокольные типы | `enums` (93 `UnitType`), `geo`, `map`, `team`, `unit`, `input` (`Command`), `events`, `universe` DTO |
-| `max_core` | Application | детерминированная симуляция без I/O | `GameState`, `GameUniverse`, `events::apply_command`, `ai`, `combat`, `save`/`save_write`, `crc`, `observer`, `order_build` |
-| `max_net` | Infrastructure | сетевой транспорт и протокол | gRPC (tonic/prost), вендоренный ENet 1.3.18, `wire`-кодеки, `host`, `session` |
-| `max_assets` | Infrastructure | форматы ресурсов оригинала | парсеры `RES`/`WRL`/спрайтов/WAV, `remaster` (манифест и загрузчик HD) |
-| `max_render` | UI (представление) | софтверный рендер + SDL3-вывод | `buffer`, `frame_scale`, `sdl_window`, `hd_*`, `gpu_aa`, `ui`, `layout` |
-| `max_app` | UI | цикл игры, экраны, меню, HUD, локальная и сетевая партия | `App`, `local`, `net`, `setup`, `hud`, `panels`, `drivers`, `hd` |
-| `max_drivers` | слой впрыска приказов | контракт `PlayerDriver`, хост драйверов | `driver`, `host`, `ownership`, `scripted`, `bt`, `event`, `manifest` |
-| `max_ai_llm` | адаптер (вне движка) | LLM-драйвер | `prompt`, `tools`, `reply`, `client`, `config`, `hybrid`, `driver`, `replay` |
+| `max_types` | Infrastructure (bottom) | the common domain and protocol types | `enums` (the 93 `UnitType`), `geo`, `map`, `team`, `unit`, `input` (`Command`), `events`, the `universe` DTOs |
+| `max_core` | Application | the deterministic simulation without I/O | `GameState`, `GameUniverse`, `events::apply_command`, `ai`, `combat`, `save`/`save_write`, `crc`, `observer`, `order_build` |
+| `max_net` | Infrastructure | the network transport and the protocol | gRPC (tonic/prost), the vendored ENet 1.3.18, the `wire` codecs, `host`, `session` |
+| `max_assets` | Infrastructure | the original's resource formats | the `RES`/`WRL`/sprite/WAV parsers, `remaster` (the manifest and the HD loader) |
+| `max_render` | UI (presentation) | the software render + the SDL3 output | `buffer`, `frame_scale`, `sdl_window`, `hd_*`, `gpu_aa`, `ui`, `layout` |
+| `max_app` | UI | the game loop, the screens, the menus, the HUD, the local and network game | `App`, `local`, `net`, `setup`, `hud`, `panels`, `drivers`, `hd` |
+| `max_drivers` | the order-injection layer | the `PlayerDriver` contract, the driver host | `driver`, `host`, `ownership`, `scripted`, `bt`, `event`, `manifest` |
+| `max_ai_llm` | an adapter (outside the engine) | the LLM driver | `prompt`, `tools`, `reply`, `client`, `config`, `hybrid`, `driver`, `replay` |
 
-`max_types` вынесен в фазе 5.2 как общий нижний слой для «чистых» типов, чтобы
-`max_assets` и `max_net` не зависели от `max_core`. Типы, читающие данные
-`max_core` (`UnitValues`, таблица `UNIT_TYPE_PROPERTIES`, `TeamInfo`, `UnitInfo`),
-остаются в `max_core`; `UnitType`-методы, читающие эти данные, живут в
-расширяющем типаже `max_core::UnitTypeClassify`.
+`max_types` was extracted in phase 5.2 as the common bottom layer for the "pure" types, so that
+`max_assets` and `max_net` do not depend on `max_core`. The types that read the
+`max_core` data (`UnitValues`, the `UNIT_TYPE_PROPERTIES` table, `TeamInfo`, `UnitInfo`)
+stay in `max_core`; the `UnitType` methods that read this data live in
+the `max_core::UnitTypeClassify` extension trait.
 
-Направления зависимостей (стрелка — «зависит от»):
+The dependency directions (the arrow — "depends on"):
 
 ```
 max_app  →  max_render
@@ -50,202 +50,202 @@ max_app  →  max_render
    └─→ max_assets  → max_types
 ```
 
-`max_app` — верхний слой: он собирает симуляцию, сеть, ресурсы, рендер и
-драйверы. `max_render` не управляет игрой; `max_drivers` не знает UI и сеть;
-`max_ai_llm` не входит в движок.
+`max_app` is the top layer: it assembles the simulation, the network, the resources, the render and
+the drivers. `max_render` does not control the game; `max_drivers` knows neither the UI nor the network;
+`max_ai_llm` is not part of the engine.
 
-## 2. Что чем запрещено
+## 2. What is forbidden where
 
-`max_core` — чистая симуляция. В нём запрещены (`max_core/src/lib.rs`):
-файловый ввод-вывод, сеть, время, потоки, `f32`/`f64` в симуляции, итерация по
-`HashMap`. Крейт помечен `#![forbid(unsafe_code)]` и
+`max_core` is a pure simulation. In it are forbidden (`max_core/src/lib.rs`):
+file I/O, the network, the time, the threads, `f32`/`f64` in the simulation, iterating over a
+`HashMap`. The crate is marked `#![forbid(unsafe_code)]` and
 `#![deny(clippy::float_arithmetic)]`.
 
-Из этого следуют практические запреты:
+From this follow the practical prohibitions:
 
-- нельзя вызывать рендер, SDL или чтение файлов из `max_core`;
-- нельзя вводить `std::time` и системные часы в игровую логику (таймеры —
-  счётчики тиков/опросов);
-- нельзя добавлять зависимости «вверх» — `max_core` не импортирует `max_app`;
-- нельзя писать в `max_types` типы, читающие данные `max_core`.
+- the render, SDL or file reading cannot be called from `max_core`;
+- `std::time` and the system clocks cannot be introduced into the game logic (the timers —
+  tick/poll counters);
+- the "upward" dependencies cannot be added — `max_core` does not import `max_app`;
+- the types that read the `max_core` data cannot be written into `max_types`.
 
-Проверки границ автоматизированы: CI-замки `check_maxnet_boundary.sh`
-(граница `max_net → max_core`), `check_render_readonly.py` (рендер не держит
-`&mut App`/`&mut GameUniverse`) и `check_comments_language.py` (английские
-комментарии).
+The boundary checks are automated: the CI locks `check_maxnet_boundary.sh`
+(the `max_net → max_core` boundary), `check_render_readonly.py` (the render holds no
+`&mut App`/`&mut GameUniverse`) and `check_comments_language.py` (the English
+comments).
 
-## 3. GameUniverse — фасад ядра
+## 3. GameUniverse — the core facade
 
-`GameUniverse<D: Dispatcher>` — тонкая владеющая обёртка над `GameState`,
-которая скрывает мутации за pull-интерфейсом и не знает ни рендеринга, ни сети.
-Реализация — этапы A/B/C (2026-11-23/24), статус «выполнено».
+`GameUniverse<D: Dispatcher>` — a thin owning wrapper over `GameState`,
+which hides the mutations behind a pull interface and knows neither the rendering nor the network.
+The implementation — the A/B/C stages (2026-11-23/24), the status "done".
 
-Четыре столпа и транспорт:
+The four pillars and the transport:
 
-1. `submit(cmd: Command)` — единственная точка изменений (приём и
-   упорядочивание; мутация происходит в `tick`);
-2. `tick()` — единственная точка продвижения времени (шаг, не цикл);
+1. `submit(cmd: Command)` — the single point of change (reception and
+   ordering; the mutation happens in `tick`);
+2. `tick()` — the single point of time advancement (a step, not a loop);
 3. `snapshot() -> StateRef` + `delta_since(seq) -> Option<StateDelta>` —
-   pull-выход состояния;
-4. `subscribe() -> EventStream` — pull-выход событий;
+   the pull state output;
+4. `subscribe() -> EventStream` — the pull event output;
 5. `drain_outgoing() -> Vec<NetworkCommand>` + `submit_remote(RemoteCommand)` —
-   единственный контакт с транспортом (DTO, не протокол).
+   the only contact with the transport (DTOs, not the protocol).
 
-Ключевые семантические решения:
+The key semantic decisions:
 
-- `submit` — только очередь; `RemoteCommand::StateSync` (пакет 54) применяется
-  немедленно, потому что это авторитетное состояние, а не «намерение»;
-- `seq` — фасадная величина: её нельзя добавлять в `snapshot_bytes()`/CRC;
-- `snapshot()` — заимствование, без клона и `Arc`;
-- машина хода — фасадная операция, гейтированная политикой `Dispatcher`:
-  `LocalDispatcher` продвигает ход (`advances_turns() == true`),
-  `NetworkDispatcher` — нет, сетевой матч продвигает барьерная FSM;
-- вход в раунд: `begin_local_round()` (старт партии) и `resume_local_round()`
-  (резюме после загрузки V70, без повторной экономики).
+- `submit` — only the queue; `RemoteCommand::StateSync` (packet 54) is applied
+  immediately, because it is the authoritative state, not an "intent";
+- `seq` — a facade value: it cannot be added to `snapshot_bytes()`/CRC;
+- `snapshot()` — a borrow, without a clone and `Arc`;
+- the turn machine is a facade operation, gated by the `Dispatcher` policy:
+  `LocalDispatcher` advances the turn (`advances_turns() == true`),
+  `NetworkDispatcher` — no, the network match is advanced by the barrier FSM;
+- the round entry: `begin_local_round()` (the game start) and `resume_local_round()`
+  (the resume after a V70 load, without a repeated economy).
 
-## 4. Машина хода, приказы и сеть
+## 4. The turn machine, the orders and the network
 
-### 4.1. Машина хода
+### 4.1. The turn machine
 
-Машина хода перенесена в `max_core` (`TurnEvent` + `begin_round`/`next_team`/
-`end_round` + барьеры). Раунд идёт по командам RED → GREEN → BLUE → GRAY;
-`None`/`Eliminated` пропускаются. В начале хода команды выполняются
-`manage_economy` и `progress_build_state` в объёме `max_core`.
+The turn machine is moved into `max_core` (`TurnEvent` + `begin_round`/`next_team`/
+`end_round` + the barriers). A round goes by the teams RED → GREEN → BLUE → GRAY;
+`None`/`Eliminated` are skipped. At the team's turn start
+`manage_economy` and `progress_build_state` run in the `max_core` scope.
 
-### 4.2. Путь приказа
+### 4.2. The order path
 
 ```
-меню / драйвер / сеть
-        │  max_types::input::Command (пакеты 08/38/41/50/06/…)
+the menu / a driver / the network
+        │  max_types::input::Command (the 08/38/41/50/06/… packets)
         ▼
-GameUniverse::submit → очередь команд
+GameUniverse::submit → the command queue
         ▼
-tick → events::apply_pending → apply_command (валидация: юнит, владение, фаза)
+tick → events::apply_pending → apply_command (the validation: the unit, the ownership, the phase)
         ▼
-состояние симуляции (снапшот/CRC)
+the simulation state (the snapshot/CRC)
 ```
 
-Приказы применяются строго в порядке поступления. Некорректный юнит или
-payload даёт `UnknownUnit`/`Malformed`. Сеть передаёт те же `Command` через
-`max_net::wire` бит-в-байт по `protocol.md`.
+The orders are applied strictly in the arrival order. An incorrect unit or
+payload gives `UnknownUnit`/`Malformed`. The network carries the same `Command` through
+`max_net::wire` bit-for-bit per `protocol.md`.
 
-### 4.3. Сеть
+### 4.3. The network
 
-- **Клиент-сервер:** ENet/UDP-сессия + WS/gRPC к Horizon; барьеры lockstep
-  **00/52/45/54**; ретрансмиссия и таймауты — в `NetworkDispatcher`.
-- **Топология:** звезда через выделенный сервер (Horizon) + headless-арбитр
-  (`max-port --server`), который релеит пакеты и сверяет CRC на каждом ходу.
-- **Сеть не отличает источник приказа:** приказ человека, драйвера и LLM идёт
-  одним каналом; поэтому replay и барьеры работают одинаково.
-- **P2P-хост:** отдельный трек H1–H5 (`PLAN-host-mode.md`): звезда через хоста,
-  миграция по `sequence number`, кворум `floor(N/2)+1`, `SessionPolicy`
-  (пауза по умолчанию), split-brain не расходится по построению. UI
-  `Host/Join Network Game` отложен; нативный smoke H5 — `host-smoke.sh`/`.ps1`.
-  Статус в `PLAN.md` §2 расходится с `PLAN-host-mode.md` — **уточнить**.
+- **Client-server:** an ENet/UDP session + WS/gRPC to Horizon; the lockstep barriers
+  **00/52/45/54**; the retransmission and the timeouts — in `NetworkDispatcher`.
+- **The topology:** a star through the dedicated server (Horizon) + the headless arbiter
+  (`max-port --server`), which relays the packets and compares the CRC on every turn.
+- **The network does not distinguish the order source:** a human's, a driver's and an LLM's order go
+  through one channel; so the replay and the barriers work the same.
+- **The P2P host:** a separate H1–H5 track (`PLAN-host-mode.md`): a star through the host,
+  the `sequence number` migration, the `floor(N/2)+1` quorum, the `SessionPolicy`
+  (a pause by default), the split-brain does not diverge by construction. The
+  `Host/Join Network Game` UI is deferred; the native H5 smoke — `host-smoke.sh`/`.ps1`.
+  The status in `PLAN.md` §2 diverges from `PLAN-host-mode.md` — **to clarify**.
 
-## 5. Симуляция против презентации
+## 5. The simulation vs the presentation
 
-Это главная граница проекта. Симуляция детерминирована и не зависит от окна;
-презентация может меняться свободно, если не трогает снапшот.
+This is the project's main boundary. The simulation is deterministic and does not depend on the window;
+the presentation may change freely, if it does not touch the snapshot.
 
-| Аспект | Симуляция | Презентация |
+| Aspect | The simulation | The presentation |
 |---|---|---|
-| Крейты | `max_core` | `max_render`, `max_app`, `max_assets::remaster` |
-| Время | фиксированный шаг 60 Гц (`FixedStepClock`) | частота кадров, `FramePacer`, лимит 200 fps |
-| Единицы | клетки, пиксели симуляции, тики | пиксели кадра `640·S × 480·S` |
-| Масштаб | не знает про `S` | `RenderScale` (`S=1/2/4`), `ScreenGeometry` |
-| CRC | `snapshot_bytes`/`state_digest` | не входят |
-| Сглаживание | отсутствует | `aa = Off/Fxaa/Smaa` на слое вывода |
-| HD | отсутствует | `HdPresenter`, подмена ассетов, fallback |
+| The crates | `max_core` | `max_render`, `max_app`, `max_assets::remaster` |
+| The time | the fixed 60 Hz step (`FixedStepClock`) | the frame rate, `FramePacer`, the 200 fps limit |
+| The units | the cells, the simulation pixels, the ticks | the `640·S × 480·S` frame pixels |
+| The scale | knows nothing about `S` | `RenderScale` (`S=1/2/4`), `ScreenGeometry` |
+| The CRC | `snapshot_bytes`/`state_digest` | not included |
+| The anti-aliasing | absent | `aa = Off/Fxaa/Smaa` on the output layer |
+| HD | absent | `HdPresenter`, the asset substitution, the fallback |
 
-Практические следствия:
+The practical consequences:
 
-- `App::render_frame` возвращает `RgbaBuffer` без SDL; `App::render_frame_hd`
-  строит кадр `640·S × 480·S`;
-- координаты UI, клики, камера и симуляция остаются в `640×480`; цепочка
-  `ScreenGeometry::window_to_frame` делит на `S`;
-- смена разрешения, DPI, fullscreen, `Alt+Tab`, `aa` и `S` не сбрасывают
-  состояние и паузу — пересчитывается только геометрия;
-- гейты `presentation_gate` доказывают, что режим презентации не меняет
+- `App::render_frame` returns an `RgbaBuffer` without SDL; `App::render_frame_hd`
+  builds a `640·S × 480·S` frame;
+- the UI coordinates, the clicks, the camera and the simulation stay in `640×480`; the
+  `ScreenGeometry::window_to_frame` chain divides by `S`;
+- a resolution change, DPI, fullscreen, `Alt+Tab`, `aa` and `S` do not reset
+  the state and the pause — only the geometry is recomputed;
+- the `presentation_gate` gates prove that the presentation mode does not change
   `snapshot_bytes`/`state_digest`;
-- `PixelPerfect` (`S=1`) — байт-в-байт эталон; HD-слой в него не заходит.
+- `PixelPerfect` (`S=1`) — the byte-for-byte benchmark; the HD layer does not enter it.
 
-## 6. Домен и классификатор объектов
+## 6. The domain and the object classifier
 
-Классификацию несёт `enum` — единственный источник истины; поведение —
-поведенческие типажи, без наследования и маркерных типажей
-(`rust-programming-rules.md` правило 1).
+The classification is carried by an `enum` — the single source of truth; the behavior —
+by the behavioral traits, without inheritance and marker traits
+(`rust-programming-rules.md` rule 1).
 
-| Ось | Значения | Rust |
+| Axis | The values | Rust |
 |---|---|---|
-| Боевая роль | боевой / небоевой | `CombatRole::{Combat, NonCombat}` |
-| Форма | здание / мобильный / стационарный-прочий | `Mobility::{Building, Mobile, Stationary}` |
-| Футпринт | 1×1 / 2×2 | `Footprint::{Single, Quad}` |
-| Среда мобильного | воздушный / амфибийный / наземный / морской | `Environment::{Air, Amphibious, Ground, Sea}` |
-| Cargo | без / ресурсный / юнитный | `CargoKind::{None, Resource, Unit}` |
+| The combat role | combat / non-combat | `CombatRole::{Combat, NonCombat}` |
+| The form | building / mobile / stationary-other | `Mobility::{Building, Mobile, Stationary}` |
+| The footprint | 1×1 / 2×2 | `Footprint::{Single, Quad}` |
+| The mobile's environment | air / amphibious / ground / sea | `Environment::{Air, Amphibious, Ground, Sea}` |
+| The cargo | none / resource / unit | `CargoKind::{None, Resource, Unit}` |
 
-Битовые флаги C++ (`STATIONARY`, `BUILDING`, `MOBILE_*`, `HOVERING`) остаются
-только в сериализуемом состоянии ради бит-в-бит паритета; логика пишется через
-`enum`-методы, а не через проверки битов. `HOVERING` — runtime-состояние
-полёта, а не класс типа. Турели семантически здания, но `Footprint::Single`;
-мины — стационарные юниты, не здания.
+The C++ bit flags (`STATIONARY`, `BUILDING`, `MOBILE_*`, `HOVERING`) stay
+only in the serializable state for the bit-for-bit parity; the logic is written through
+the `enum` methods, not through the bit checks. `HOVERING` is a runtime flight
+state, not a type class. The turrets are semantically buildings, but `Footprint::Single`;
+the mines — stationary units, not buildings.
 
-Доменный язык (DSL) ведётся в `domain-map.md`: «домен-термин → Rust-имя →
-C++-идентификатор → источник». Например, `COMMTWR` — это `GoldRefinery`
-(«Очиститель золота»), `GREENHSE` — `EcoSphere`, `FASTBOAT` — `Escort`.
-C++-токены (`MININGST`, `POWGEN`) — данные совместимости, а не имена типов.
+The domain language (DSL) is maintained in `domain-map.md`: "the domain term → the Rust name →
+the C++ identifier → the source". For example, `COMMTWR` is `GoldRefinery`
+("Gold Refinery"), `GREENHSE` — `EcoSphere`, `FASTBOAT` — `Escort`.
+The C++ tokens (`MININGST`, `POWGEN`) are compatibility data, not type names.
 
-## 7. Сервер и инструменты
+## 7. The server and the tools
 
 ### 7.1. Horizon
 
-`max-brh-server` — Rust-оркестратор сессий: лобби и администрирование, gRPC/WS,
-protobuf (`horizon.v1`), выдача тикетов на вход в ENet-сессию. Horizon запускает
-C++-headless `max-port --server` в отдельном каталоге-сессии; тот работает
-арбитром: релей пакетов, CRC-барьеры 45, десинк-аудит. Единственный аргумент
-headless-арбитра — `--server`; конфигурация — `settings.json` каталога сессии.
+`max-brh-server` — the Rust session orchestrator: the lobby and the administration, gRPC/WS,
+protobuf (`horizon.v1`), issuing the ENet-session entry tickets. Horizon starts the
+C++ headless `max-port --server` in a separate session directory; it works as
+the arbiter: the packet relay, the 45 CRC barriers, the desync audit. The headless
+arbiter's only argument is `--server`; the configuration — the session directory's `settings.json`.
 
-Замечание: C++-форк пишет сейвы **V71**, Rust читает **V70** — это осознанное
-расхождение, зафиксированное в `save-load.md` и `diff-testing-headless.md`.
+A note: the C++ fork writes **V71** saves, Rust reads **V70** — that is a deliberate
+divergence, recorded in `save-load.md` and `diff-testing-headless.md`.
 
-### 7.2. Инструменты
+### 7.2. The tools
 
-| Инструмент | Назначение |
+| Tool | Purpose |
 |---|---|
-| `max-brh-qa-tools/art-bank` | арт-банк ремастера: extract/quantize/check/seams/freeze/encode |
-| `max-brh-qa-tools/remaster-encode` | сборка `target/remaster` (`.ktx2` + манифест) |
-| `max-brh-qa-tools/max-resources-viewer` | просмотр и экспорт ресурсов `MAX.RES` |
-| `max-brh-qa-tools/max-resources-exporter` | пакетный экспорт ресурсов |
-| `max-brh-qa-tools/r0-measure` | измерения R0 (VRAM, объём HD) |
-| `max-brh/tools/*_vectors` | C++-векторы формул оракула для бит-в-бит тестов |
-| `max-brh-cicd/scripts/*` | сборка, smoke, QA, линзы CI |
+| `max-brh-qa-tools/art-bank` | the remaster art bank: extract/quantize/check/seams/freeze/encode |
+| `max-brh-qa-tools/remaster-encode` | building `target/remaster` (`.ktx2` + the manifest) |
+| `max-brh-qa-tools/max-resources-viewer` | viewing and exporting the `MAX.RES` resources |
+| `max-brh-qa-tools/max-resources-exporter` | the batch resource export |
+| `max-brh-qa-tools/r0-measure` | the R0 measurements (VRAM, the HD volume) |
+| `max-brh/tools/*_vectors` | the oracle-formula C++ vectors for the bit-for-bit tests |
+| `max-brh-cicd/scripts/*` | the build, smoke, QA, CI lenses |
 
-## 8. Куда положить новый код
+## 8. Where to put the new code
 
-1. **Данные/форматы ресурсов** — `max_assets`.
-2. **Правило игры, состояние, приказ** — `max_core`; тип приказа — `max_types`.
-3. **Провод, пакет, сессия** — `max_net`; DTO — `max_types`.
-4. **Отрисовка, кадр, HD-слой** — `max_render`; экран/меню/HUD — `max_app`.
-5. **Внешний ИИ** — `max_drivers` (контракт) или `max_ai_llm` (LLM-адаптер);
-   движок при этом не меняется.
-6. **Тест** — по типу: unit в `src/*_tests.rs`, интеграционный в `tests/`,
-   golden/CRC в `max-brh-qa/`.
+1. **The data/resource formats** — `max_assets`.
+2. **A game rule, a state, an order** — `max_core`; an order type — `max_types`.
+3. **A wire, a packet, a session** — `max_net`; a DTO — `max_types`.
+4. **The drawing, a frame, the HD layer** — `max_render`; a screen/menu/HUD — `max_app`.
+5. **An external AI** — `max_drivers` (the contract) or `max_ai_llm` (the LLM adapter);
+   the engine does not change.
+6. **A test** — by the type: the unit ones in `src/*_tests.rs`, the integration ones in `tests/`,
+   the golden/CRC ones in `max-brh-qa/`.
 
-Если решение не укладывается в эту схему, это сигнал архитектору, а не повод
-нарушить слой.
+If a decision does not fit this scheme, it is a signal to the architect, not a reason
+to break the layer.
 
-## Источники
+## Sources
 
-- `max-brh-docs/architecture/README.md` — слои, схема, оракулы.
-- `max-brh-docs/architecture/client/README.md`, `plan-modes.md` — режимы и статус клиента.
+- `max-brh-docs/architecture/README.md` — the layers, the scheme, the oracles.
+- `max-brh-docs/architecture/client/README.md`, `plan-modes.md` — the client modes and status.
 - `max-brh-docs/architecture/client/game-universe-facade.md` — `GameUniverse`, `Dispatcher`, `seq`.
-- `max-brh-docs/architecture/client/barrier-flow.md`, `protocol.md`, `state-model.md` — сеть и состояние.
-- `max-brh-docs/architecture/server/dedicated-server-plan.md`, `protocol-grpc.md`, `lobby-ui.md` — Horizon и арбитр.
-- `max-brh-docs/architecture/ai-plugin-design.md` §0–§3 — слои драйверов и границы ИИ.
-- `max-brh-docs/development/PLAN-host-mode.md` — P2P-хост H1–H5.
-- `max-brh-docs/development/rust-programming-rules.md` — правила 1–5.
-- `max-brh-docs/development/build.md` — стек и фичи.
-- `max-brh-docs/object-classifier.md`, `domain-map.md` — классификация и DSL.
-- `max-brh-docs/development/diff-testing-headless.md` — интерфейс C++-headless, V70/V71.
-- `max-brh-docs/development/save-load.md` — формат сейвов.
-- `max-brh/crates/*/src/lib.rs` — фактические границы крейтов.
+- `max-brh-docs/architecture/client/barrier-flow.md`, `protocol.md`, `state-model.md` — the network and the state.
+- `max-brh-docs/architecture/server/dedicated-server-plan.md`, `protocol-grpc.md`, `lobby-ui.md` — Horizon and the arbiter.
+- `max-brh-docs/architecture/ai-plugin-design.md` §0–§3 — the driver layers and the AI boundaries.
+- `max-brh-docs/development/PLAN-host-mode.md` — the P2P host H1–H5.
+- `max-brh-docs/development/rust-programming-rules.md` — the rules 1–5.
+- `max-brh-docs/development/build.md` — the stack and the features.
+- `max-brh-docs/object-classifier.md`, `domain-map.md` — the classification and the DSL.
+- `max-brh-docs/development/diff-testing-headless.md` — the C++ headless interface, V70/V71.
+- `max-brh-docs/development/save-load.md` — the save format.
+- `max-brh/crates/*/src/lib.rs` — the actual crate boundaries.

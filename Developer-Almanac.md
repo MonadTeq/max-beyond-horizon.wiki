@@ -1,146 +1,146 @@
-# Альманах разработчика
+# The Developer Almanac
 
-Связный справочник по проекту **M.A.X. : Beyond Rust Horizon** (BRH): что это,
-как устроено, где что лежит, как собрать и проверить, какие правила нельзя
-нарушать. Рассчитан на нового разработчика, который входит в проект с нуля.
+A coherent reference on the **M.A.X. : Beyond Rust Horizon** (BRH) project: what it is,
+how it is built, where what lies, how to build and verify it, which rules cannot
+be broken. Targeted at a new developer entering the project from scratch.
 
-Альманах собран по каноничным документам репозитория. Все утверждения имеют
-источник; если факт в источниках отсутствует или противоречив, он помечен
-«уточнить». Страницы не заменяют каноничные документы, а служат навигацией по
-ним и кратким изложением.
+The Almanac is assembled from the repository's canonical documents. Every statement has
+a source; if a fact is absent from the sources or contradictory, it is marked
+"to clarify". The pages do not replace the canonical documents, but serve as navigation through
+them and as a brief digest.
 
-## 1. Что это за проект
+## 1. What this project is
 
-**M.A.X. : Beyond Rust Horizon** — ремейк игры M.A.X. (Mechanized Assault &
-Exploration, Interplay, 1996), переписанный на Rust. Проект воспроизводит
-механики и визуал оригинала **1:1**, добавляет HD-ремастер как слой презентации
-и собственную сетевую инфраструктуру (**Horizon** + headless-арбитр).
+**M.A.X. : Beyond Rust Horizon** — a remake of the game M.A.X. (Mechanized Assault &
+Exploration, Interplay, 1996), rewritten in Rust. The project reproduces
+the original's mechanics and visuals **1:1**, adds an HD remaster as the presentation layer
+and its own network infrastructure (**Horizon** + a headless arbiter).
 
-Состояние: **глубокая пре-альфа, версия `0.1.28a`** (Cargo-версия
-`0.1.28-alpha`, отображаемая — `0.1.28a`). Режимы и механики реализованы и
-покрыты тестами, но по ручному тестированию игра ещё сырая. Версию не поднимать
-до решения владельца (до `1.0`).
+The state: **a deep pre-alpha, version `0.1.28a`** (the Cargo version
+`0.1.28-alpha`, the displayed one — `0.1.28a`). The modes and the mechanics are implemented and
+covered by tests, but by the manual testing the game is still raw. Do not bump the version
+until the owner decides (until `1.0`).
 
-Три цели проекта (`PLAN.md` §2):
+The project's three goals (`PLAN.md` §2):
 
-1. Играбельный Rust-клиент с полной детерминированной симуляцией 1:1
-   (одиночная игра, hot-seat, сеть).
-2. Сетевая игра: выделенный сервер (Horizon + headless-арбитр) работает; режим
-   хоста (P2P) — отдельный трек.
-3. Абсолютное сохранение визуала и механик оригинала плюс отдельное исправление
-   известных ошибок Interplay.
+1. A playable Rust client with a full deterministic 1:1 simulation
+   (single-player, hot-seat, the network).
+2. The network game: the dedicated server (Horizon + the headless arbiter) works; the
+   host mode (P2P) is a separate track.
+3. The absolute preservation of the original's visuals and mechanics plus the separate fixing
+   of the known Interplay bugs.
 
-Ключевая особенность проекта — **два неизменяемых оракула**:
+The project's key feature — **two immutable oracles**:
 
-| Оракул | Каталоги | Роль |
+| Oracle | Directories | Role |
 |---|---|---|
-| **Оракул Interplay** | `max-original/`, `max-original-dasm/` | первоисточник истины о поведении игры |
-| **Оракул Klei** | `max-cpp-port/`, `max-cpp-port-docs/` | вторичный референс: структуры, имена, логика; содержит «отсебятину» |
+| **The Interplay Oracle** | `max-original/`, `max-original-dasm/` | the primary source of truth about the game's behavior |
+| **The Klei Oracle** | `max-cpp-port/`, `max-cpp-port-docs/` | a secondary reference: structures, names, logic; contains "own inventions" |
 
-Приоритет при нестыковках: **Оракул Interplay → Оракул Klei → человек**.
-Оракулы только читаются; изменять их запрещено.
+The priority on a mismatch: **the Interplay Oracle → the Klei Oracle → the human**.
+The oracles are read-only; modifying them is forbidden.
 
-## 2. Вход в проект за 30 минут
+## 2. Entering the project in 30 minutes
 
-| Время | Что сделать | Результат |
+| Time | What to do | The result |
 |---|---|---|
-| 0–5 мин | Прочитать этот раздел и §1 | понятны цели, версия, оракулы |
-| 5–15 мин | Прочитать дерево репозиториев (§3) и правила-минимум (§5) | известно, где код, где данные, где документы |
-| 15–25 мин | Собрать клиент и запустить окно (§4) | рабочая сборка и первый запуск |
-| 25–30 мин | Открыть `PLAN.md`, выбрать зону и страницу Альманаха по роли (§8) | понятен следующий шаг |
+| 0–5 min | Read this section and §1 | the goals, the version, the oracles are clear |
+| 5–15 min | Read the repository tree (§3) and the minimum rules (§5) | it is known where the code is, where the data is, where the documents are |
+| 15–25 min | Build the client and open the window (§4) | a working build and the first launch |
+| 25–30 min | Open `PLAN.md`, pick a zone and an Almanac page by the role (§8) | the next step is clear |
 
-### 2.1. Инструменты
+### 2.1. The tools
 
-| Инструмент | Версия/примечание |
+| Tool | The version/note |
 |---|---|
 | Rust (rustup) | 1.94.0 |
-| MSVC (VS Build Tools 2022+/VS 2026), Windows SDK, CMake | Windows-сборка SDL3 из исходников |
-| Docker Desktop | Linux-сборки, CI, сервер |
-| Python 3 | утилиты и проверки |
-| Git | репозиторий и сабмодули |
+| MSVC (VS Build Tools 2022+/VS 2026), the Windows SDK, CMake | the Windows SDL3 source build |
+| Docker Desktop | the Linux builds, CI, the server |
+| Python 3 | the utilities and checks |
+| Git | the repository and the submodules |
 
-`vcpkg` с `sdl3:x64-windows` нужен только для отдельного сценария сборки
-Windows-артефакта без CMake-сборки SDL3.
+`vcpkg` with `sdl3:x64-windows` is needed only for the separate scenario of building a
+Windows artifact without the CMake SDL3 build.
 
-### 2.2. Данные игры
+### 2.2. The game data
 
-Нужны оригинальные данные: `max-original/` (`MAX.RES`, `COLOR.PAL`, карты
-`.WRL`, звуки `.SPW`, сейвы) и `PATCHES.RES` (данные миссий и `SC_UNITS`; в
-репозитории лежит в `max-cpp-port/assets/`). Пути задаются флагами
-`--data-dir`/`--assets-dir`, по умолчанию ищутся от корня репозитория.
+The original data is needed: `max-original/` (`MAX.RES`, `COLOR.PAL`, the `.WRL`
+maps, the `.SPW` sounds, the saves) and `PATCHES.RES` (the mission data and `SC_UNITS`; in
+the repository it lies in `max-cpp-port/assets/`). The paths are set by the
+`--data-dir`/`--assets-dir` flags, by default they are searched from the repository root.
 
-### 2.3. Первый запуск
+### 2.3. The first launch
 
 ```sh
 cd max-brh
 cargo run -p max_app
 ```
 
-Сборка по умолчанию включает окно SDL3, который собирается из исходников через
-CMake (`default = ["sdl-from-source"]`). На Windows удобнее запускать из
-Developer PowerShell, где `cl.exe` и `cmake` уже в `PATH`.
+The default build includes the SDL3 window, which is built from source through
+CMake (`default = ["sdl-from-source"]`). On Windows it is more convenient to launch from
+the Developer PowerShell, where `cl.exe` and `cmake` are already in the `PATH`.
 
-Ожидаемый результат: окно игры, главное меню, доступны **New Game** и
-**Multiplayer Game → Hot Seat Game**. Управление и горячие клавиши —
-[[Горячие клавиши|Hotkeys]].
+The expected result: the game window, the main menu, **New Game** and
+**Multiplayer Game → Hot Seat Game** are available. The controls and the hotkeys —
+[[Hotkeys|Hotkeys]].
 
-### 2.4. Первая проверка
+### 2.4. The first check
 
 ```sh
-# быстрый прогон ядра
+# a quick core run
 cd max-brh
 cargo nextest run -p max_core
 
-# полный локальный CI в Docker (тесты, QA-сценарии, golden, soak)
+# the full local CI in Docker (tests, QA scenarios, golden, soak)
 bash max-brh-cicd/ci.sh
 ```
 
-`ci.sh` — единственный источник истины по тестам клиента; `cargo test`
-используется только для doctest.
+`ci.sh` is the single source of truth for the client tests; `cargo test`
+is used only for the doctests.
 
-## 3. Структура репозиториев
+## 3. The repository structure
 
-| Путь | Что это | Статус |
+| Path | What it is | The status |
 |---|---|---|
-| `max-brh/` | игровой клиент: Rust-workspace (`max_types`, `max_core`, `max_net`, `max_assets`, `max_render`, `max_drivers`, `max_ai_llm`, `max_app`) | наш код |
-| `max-brh-server/` | выделенный сервер **Horizon** (Rust) | наш код |
-| `max-brh-docs/` | проектная документация: план, глоссарий, архитектура, разработка, анализ | документация |
-| `max-brh-qa/` | QA: планы, тест-кейсы, `.qa`-сценарии, golden-кадры, драйверы | QA |
-| `max-brh-qa-tools/` | утилиты: `art-bank`, `remaster-encode`, `max-resources-viewer`, `max-resources-exporter`, `r0-measure` | инструменты |
-| `max-brh-assets/` | выгруженные ресурсы оригинала; `hd/` — арт-банк ремастера | данные/арт |
-| `max-brh-cicd/` | `ci.sh` и скрипты сборки, smoke, QA | CI/CD |
-| `max-brh-installer/` | NSIS-установщик и Linux-дистрибутивы | релиз |
-| `max-brh-vendor/` | вендоринг SDL3 (сабмодуль `SDL`, форки `sdl3`/`sdl3-src`) | вендор |
-| `max-cpp-port/`, `max-cpp-port-docs/` | **Оракул Klei** | только чтение |
-| `max-original/`, `max-original-dasm/` | **Оракул Interplay** | только чтение |
-| `max-unity-client/` | сторонний артефакт, не наш код | вне проекта |
-| `build/`, `bin/`, `target/` | локальные артефакты, логи, скрипты; `build/release-ui.bat` — единственный отслеживаемый файл в `build/` | вне git (кроме `build/release-ui.bat`) |
+| `max-brh/` | the game client: a Rust workspace (`max_types`, `max_core`, `max_net`, `max_assets`, `max_render`, `max_drivers`, `max_ai_llm`, `max_app`) | our code |
+| `max-brh-server/` | the **Horizon** dedicated server (Rust) | our code |
+| `max-brh-docs/` | the project documentation: the plan, the glossary, the architecture, the development, the analysis | documentation |
+| `max-brh-qa/` | QA: the plans, the test cases, the `.qa` scenarios, the golden frames, the drivers | QA |
+| `max-brh-qa-tools/` | the utilities: `art-bank`, `remaster-encode`, `max-resources-viewer`, `max-resources-exporter`, `r0-measure` | tools |
+| `max-brh-assets/` | the exported original resources; `hd/` — the remaster art bank | data/art |
+| `max-brh-cicd/` | `ci.sh` and the build, smoke, QA scripts | CI/CD |
+| `max-brh-installer/` | the NSIS installer and the Linux distributions | release |
+| `max-brh-vendor/` | the SDL3 vendoring (the `SDL` submodule, the `sdl3`/`sdl3-src` forks) | vendor |
+| `max-cpp-port/`, `max-cpp-port-docs/` | **the Klei Oracle** | read-only |
+| `max-original/`, `max-original-dasm/` | **the Interplay Oracle** | read-only |
+| `max-unity-client/` | a third-party artifact, not our code | outside the project |
+| `build/`, `bin/`, `target/` | the local artifacts, logs, scripts; `build/release-ui.bat` — the only tracked file in `build/` | outside git (except `build/release-ui.bat`) |
 
-Локальный вспомогательный скрипт `build/release-ui.bat` собирает release-клиент
-с фичей `tls` (SDL3 из исходников + звук + HTTPS) в
+The local helper script `build/release-ui.bat` builds the release client
+with the `tls` feature (SDL3 from source + sound + HTTPS) into
 `max-brh\target\release\max-brh.exe`.
 
-## 4. Сборка и запуск (кратко)
+## 4. The build and the launch (briefly)
 
-### 4.1. Игровая сборка (окно)
+### 4.1. The game build (a window)
 
 ```sh
 cd max-brh
-cargo run -p max_app                      # GUI, SDL3 из исходников
-cargo run -p max_app --features sound     # + звук
+cargo run -p max_app                      # GUI, SDL3 from source
+cargo run -p max_app --features sound     # + sound
 ```
 
-### 4.2. Штатные Windows-артефакты
+### 4.2. The standard Windows artifacts
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-ui.ps1
 # bin\release\max_app-0.1.28-alpha-windows-x86_64-ui\max-brh.exe (+ SDL3.dll)
 
 powershell -ExecutionPolicy Bypass -File max-brh-cicd\scripts\build-windows-console.ps1
-# bin\release\max_app-0.1.28-alpha-windows-x86_64\max-brh.exe (консольная сборка клиента)
+# bin\release\max_app-0.1.28-alpha-windows-x86_64\max-brh.exe (the console client build)
 ```
 
-### 4.3. Headless-режимы
+### 4.3. The headless modes
 
 ```sh
 cd max-brh
@@ -148,119 +148,120 @@ cargo run -p max_app --no-default-features -- --demo ../max-original/SAVE1.CAM -
 cargo run -p max_app --no-default-features -- --new-game --world 12 --seed 42 --out frame.ppm
 ```
 
-`--demo`, `--new-game`, `--connect` — режимы консольной сборки клиента. Термин
-`headless` в проекте применяется только к серверному контексту.
+`--demo`, `--new-game`, `--connect` — the console client build's modes. The term
+`headless` in the project applies only to the server context.
 
-### 4.4. Сервер и сеть
+### 4.4. The server and the network
 
 ```sh
 docker compose up -d --build          # Horizon
-bash max-brh-cicd/scripts/live-smoke.sh 10   # 2 клиента × 10 ходов
+bash max-brh-cicd/scripts/live-smoke.sh 10   # 2 clients × 10 turns
 ```
 
-### 4.5. Версия
+### 4.5. The version
 
-Единый источник версии — workspace `max-brh/Cargo.toml` (`0.1.28-alpha`).
-Отображаемая версия — `max_app::version::DISPLAY_VERSION` (`0.1.28a`). При
-подготовке релиза версии синхронизируются с `CHANGELOG.md` и
+The single version source is the `max-brh/Cargo.toml` workspace (`0.1.28-alpha`).
+The displayed version is `max_app::version::DISPLAY_VERSION` (`0.1.28a`). When
+preparing a release, the versions are synchronized with `CHANGELOG.md` and
 `max-brh-installer/scripts/build-installer.ps1`.
 
-## 5. Правила-минимум
+## 5. The minimum rules
 
-1. **Оракулы не изменяются.** `max-cpp-port/`, `max-original/`,
-   `max-original-dasm/` — только чтение.
-2. **Не выдумывать.** При неуверенности — остановиться и спросить; в
-   документации писать «уточнить», а не домысливать поведение.
-3. **Приоритет истины:** Оракул Interplay → Оракул Klei → человек.
-4. **Цели не закрываются без явного подтверждения владельца.** Автоматические
-   прогоны — необходимое, но не достаточное условие.
-5. **Комментарии в коде и скриптах — только на английском.** Документация
-   `*.md` — на русском. За этим следит CI-замок `check_comments_language.py`.
-6. **Тесты — по типу:** unit — `#[cfg(test)]` в `src/`; интеграционные — в
-   `tests/`; golden/CRC — в `max-brh-qa/`. Тестов в файлах бизнес-логики, кроме
-   unit, быть не должно.
-7. **Слои однонаправленные:** UI (`max_app`, `max_render`) → Application
-   (`max_core`) → Infrastructure (`max_net`, `max_assets`); обратные зависимости
-   запрещены. `max_core` не знает про рендер, сеть, время, потоки и файлы.
-8. **Детерминизм важнее удобства.** Всё, что входит в снапшот/CRC, меняется
-   только осознанно и с перепином эталонов (см. [[Детерминизм|Almanac-Determinism]]).
-9. **Ремастер — только презентация.** HD-слой не импортирует и не мутирует
-   `max_core`; `PixelPerfect` (`S=1`) остаётся байт-в-байт.
-10. **Визуальные проверки — на реальном игровом UI** (в партии), а не на
-    заставке или главном меню.
+1. **The oracles are not modified.** `max-cpp-port/`, `max-original/`,
+   `max-original-dasm/` — read-only.
+2. **Do not invent.** When unsure — stop and ask; in
+   the documentation write "to clarify", do not imagine the behavior.
+3. **The truth priority:** the Interplay Oracle → the Klei Oracle → the human.
+4. **Goals are not closed without the owner's explicit confirmation.** Automated
+   runs are a necessary but not sufficient condition.
+5. **Code and script comments — English only.** The `*.md` documentation —
+   English, strictly UTF-8 without BOM (the owner decision 2026-12-05). The CI
+   lock `check_comments_language.py` guards it.
+6. **Tests — by type:** unit — `#[cfg(test)]` in `src/`; integration — in
+   `tests/`; golden/CRC — in `max-brh-qa/`. No tests other than
+   unit ones in the business-logic files.
+7. **The layers are one-directional:** UI (`max_app`, `max_render`) → Application
+   (`max_core`) → Infrastructure (`max_net`, `max_assets`); the reverse dependencies
+   are forbidden. `max_core` knows nothing about the render, the network, the time, the threads and the files.
+8. **Determinism matters more than convenience.** Everything that goes into the snapshot/CRC changes
+   only deliberately and with a benchmark re-pin (see [[Determinism|Almanac-Determinism]]).
+9. **The remaster is presentation only.** The HD layer does not import or mutate
+   `max_core`; `PixelPerfect` (`S=1`) stays byte-for-byte.
+10. **The visual checks — on the real in-game UI** (in a game), not on the
+    splash screen or the main menu.
 
-## 6. Где что лежит
+## 6. Where what lies
 
-| Вопрос | Каноничный документ | Страница Альманаха |
+| The question | The canonical document | The Almanac page |
 |---|---|---|
-| Что делать и в каком порядке | `max-brh-docs/PLAN.md` | эта страница |
-| Термины и названия | `max-brh-docs/glossary.md` | все страницы |
-| Слои, крейты, сеть, `GameUniverse` | `max-brh-docs/architecture/` | `Almanac-Architecture` |
-| Снапшот, CRC, replay, перепин | `max-brh-docs/analysis/ai-port-status.md` | `Almanac-Determinism` |
-| Где и как писать тесты | `max-brh-docs/development/test-organization.md` | `Almanac-Testing` |
-| Ремастер и арт-банк | `max-brh-docs/development/remaster-hd.md`, `hd-art-production.md` | `Almanac-ArtRemaster` |
-| ИИ, драйверы, LLM | `max-brh-docs/architecture/ai-plugin-design.md` | `Almanac-AI` |
-| Сборка, установщики, версии | `max-brh-docs/development/distro-installers.md`, `release-checklist.md` | `Almanac-Release` |
-| Правила агентов и ролей | `AGENTS.md` | эта страница |
+| What to do and in what order | `max-brh-docs/PLAN.md` | this page |
+| The terms and names | `max-brh-docs/glossary.md` | all pages |
+| The layers, crates, the network, `GameUniverse` | `max-brh-docs/architecture/` | `Almanac-Architecture` |
+| The snapshot, CRC, replay, the re-pin | `max-brh-docs/analysis/ai-port-status.md` | `Almanac-Determinism` |
+| Where and how to write the tests | `max-brh-docs/development/test-organization.md` | `Almanac-Testing` |
+| The remaster and the art bank | `max-brh-docs/development/remaster-hd.md`, `hd-art-production.md` | `Almanac-ArtRemaster` |
+| The AI, the drivers, LLM | `max-brh-docs/architecture/ai-plugin-design.md` | `Almanac-AI` |
+| The build, the installers, the versions | `max-brh-docs/development/distro-installers.md`, `release-checklist.md` | `Almanac-Release` |
+| The agent and role rules | `AGENTS.md` | this page |
 
-Ссылки на страницы: [[Архитектура|Almanac-Architecture]],
-[[Детерминизм|Almanac-Determinism]], [[Тестирование|Almanac-Testing]],
-[[Ремастер и арт|Almanac-ArtRemaster]], [[ИИ и LLM|Almanac-AI]],
-[[Релиз|Almanac-Release]].
+The page links: [[Architecture|Almanac-Architecture]],
+[[Determinism|Almanac-Determinism]], [[Testing|Almanac-Testing]],
+[[Remaster and art|Almanac-ArtRemaster]], [[AI and LLM|Almanac-AI]],
+[[Release|Almanac-Release]].
 
-## 7. Оглавление Альманаха
+## 7. The Almanac table of contents
 
-- **Developer-Almanac** (эта страница) — вход в проект, структура репозиториев,
-  сборка, правила-минимум.
-- [[Архитектура|Almanac-Architecture]] — слои и крейты, `GameUniverse`, приказы,
-  сеть, презентация против симуляции, сервер и инструменты.
-- [[Детерминизм|Almanac-Determinism]] — снапшот/CRC/replay, правила перепина,
-  что нельзя менять, оракулы.
-- [[Тестирование|Almanac-Testing]] — unit/интеграция/golden, `ci.sh`, `qa_run`,
-  `host-smoke`, golden-triage, backlog.
-- [[Ремастер и арт|Almanac-ArtRemaster]] — R0–R7, арт-банк, HD-банк, гибридный
-  UI, правило «презентация only».
-- [[ИИ и LLM|Almanac-AI]] — `SlotDriver`/`PlayerDriver`/`PlayerView`,
-  `max_drivers`/`max_ai_llm`, LLM-игрок DeepSeek Flash, фолбэк.
-- [[Релиз|Almanac-Release]] — версии, конвейер `release.yml`,
-  NSIS/Linux/AppImage, лицензии, git-правила.
+- **Developer-Almanac** (this page) — entering the project, the repository structure,
+  the build, the minimum rules.
+- [[Architecture|Almanac-Architecture]] — the layers and crates, `GameUniverse`, the orders,
+  the network, the presentation vs the simulation, the server and the tools.
+- [[Determinism|Almanac-Determinism]] — the snapshot/CRC/replay, the re-pin rules,
+  what cannot be changed, the oracles.
+- [[Testing|Almanac-Testing]] — unit/integration/golden, `ci.sh`, `qa_run`,
+  `host-smoke`, the golden triage, the backlog.
+- [[Remaster and art|Almanac-ArtRemaster]] — R0–R7, the art bank, the HD bank, the hybrid
+  UI, the "presentation only" rule.
+- [[AI and LLM|Almanac-AI]] — `SlotDriver`/`PlayerDriver`/`PlayerView`,
+  `max_drivers`/`max_ai_llm`, the DeepSeek Flash LLM player, the fallback.
+- [[Release|Almanac-Release]] — the versions, the `release.yml` pipeline,
+  NSIS/Linux/AppImage, the licenses, the git rules.
 
-## 8. Как читать Альманах по роли
+## 8. How to read the Almanac by the role
 
-| Роль | Обязательные страницы | Дополнительно |
+| Role | The mandatory pages | Additionally |
 |---|---|---|
-| Разработчик | Архитектура, Детерминизм, Тестирование | Релиз (для артефактов) |
-| Архитектор | Архитектура, Детерминизм | ИИ (границы драйверов) |
-| Аналитик | Детерминизм, Архитектура | Ремастер (визуал 1:1) |
-| QA | Тестирование, Детерминизм | Релиз (гейты) |
-| Релиз-инженер | Релиз, Тестирование | Архитектура (артефакты) |
-| Технический писатель | все страницы | каноничные документы по ссылкам |
-| Владелец | эта страница, Релиз | остальные по потребности |
+| Developer | Architecture, Determinism, Testing | Release (for the artifacts) |
+| Architect | Architecture, Determinism | AI (the driver boundaries) |
+| Analyst | Determinism, Architecture | Remaster (the 1:1 visuals) |
+| QA | Testing, Determinism | Release (the gates) |
+| Release Engineer | Release, Testing | Architecture (the artifacts) |
+| Technical Writer | all the pages | the canonical documents by the links |
+| Owner | this page, Release | the rest as needed |
 
-## 9. Статус и ограничения
+## 9. The status and the limitations
 
-- Проект — **пре-альфа `0.1.28a`**; «реализовано» в документах означает наличие
-  функциональности, а не закрытую цель.
-- Режим хоста (P2P): транспорт, лобби, миграция и кворум описаны как H1–H5 с
-  нативным `host-smoke`; UI-путь `Host/Join Network Game` отложен. `PLAN.md` §2
-  при этом всё ещё числит цель 2 как не реализованную — расхождение документов
-  **уточнить** у координатора.
-- LLM-путь реализован в крейтах, но UI-путь выбора LLM-модели в меню по проекту
-  числится отложенным; шаблон `settings.jsonc` уже описывает цикл
-  `builtin → plugin → llm.<модель>` — фактическое состояние **уточнить**.
-- Известные предсуществующие расхождения (дрейф golden, манифест
-  `asset_inventory`) не являются регрессией текущей задачи; порядок работы с ними
-  — в [[Тестирование|Almanac-Testing]].
+- The project is a **pre-alpha `0.1.28a`**; "implemented" in the documents means the presence
+  of the functionality, not a closed goal.
+- The host mode (P2P): the transport, the lobby, the migration and the quorum are described as H1–H5 with
+  a native `host-smoke`; the `Host/Join Network Game` UI path is deferred. `PLAN.md` §2
+  meanwhile still lists the goal 2 as unimplemented — a document discrepancy
+  **to clarify** with the coordinator.
+- The LLM path is implemented in the crates, but the in-menu LLM-model selection UI path is listed as
+  deferred in the project; the `settings.jsonc` template already describes the
+  `builtin → plugin → llm.<model>` cycle — the actual state **to clarify**.
+- The known pre-existing divergences (the golden drift, the
+  `asset_inventory` manifest) are not a regression of the current task; the way to handle them
+  is in [[Testing|Almanac-Testing]].
 
-## Источники
+## Sources
 
-- `max-brh-docs/PLAN.md` — цели, статус, дорожная карта, backlog.
-- `max-brh-docs/glossary.md` — термины, оракулы, префикс `max-brh`.
-- `max-brh-docs/style-guide.md` — стиль документации.
-- `max-brh-docs/development/build.md` — инструменты, сборка, запуск, фичи, стек.
-- `max-brh-docs/development/test-organization.md` — размещение тестов.
-- `max-brh-docs/development/rust-programming-rules.md` — правила 1–8 (слои, оракулы).
-- `AGENTS.md` — роли агентов и общие правила.
-- `CHANGELOG.md` — раздел `[0.1.28a]` и записи `[Unreleased]`.
-- `settings.jsonc` — презентация и LLM-секция.
-- `.gitmodules` — сабмодули, включая `max-brh-wiki`.
+- `max-brh-docs/PLAN.md` — the goals, the status, the roadmap, the backlog.
+- `max-brh-docs/glossary.md` — the terms, the oracles, the `max-brh` prefix.
+- `max-brh-docs/style-guide.md` — the documentation style.
+- `max-brh-docs/development/build.md` — the tools, the build, the launch, the features, the stack.
+- `max-brh-docs/development/test-organization.md` — the test placement.
+- `max-brh-docs/development/rust-programming-rules.md` — the rules 1–8 (the layers, the oracles).
+- `AGENTS.md` — the agent roles and the general rules.
+- `CHANGELOG.md` — the `[0.1.28a]` section and the `[Unreleased]` entries.
+- `settings.jsonc` — the presentation and the LLM section.
+- `.gitmodules` — the submodules, incl. `max-brh-wiki`.

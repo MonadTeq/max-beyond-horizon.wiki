@@ -1,122 +1,122 @@
-# Альманах: детерминизм
+# Almanac: determinism
 
-Детерминизм — несущее свойство проекта. Симуляция должна воспроизводиться
-**бит-в-байт** при одном и том же входе: те же приказы и тот же seed дают тот же
-снапшот, тот же CRC и тот же replay на любой машине. На этом стоят lockstep-сеть,
-сейвы, golden-гейты и сравнение с оракулами.
+Determinism is the project's load-bearing property. The simulation must reproduce
+**bit-for-bit** on the same input: the same orders and the same seed give the same
+snapshot, the same CRC and the same replay on any machine. The lockstep network,
+the saves, the golden gates and the oracle comparison stand on this.
 
-Страница объясняет, какие артефакты фиксируют детерминизм, что нельзя менять без
-**перепина** (осознанного обновления эталонов), как перепин оформляется и где
-смотреть историю.
+The page explains which artifacts pin the determinism, what cannot be changed without
+a **re-pin** (a deliberate benchmark update), how a re-pin is formalized and where
+to look for the history.
 
-## 1. Три артефакта и один снапшот
+## 1. Three artifacts and one snapshot
 
-| Артефакт | Что это | Где |
+| Artifact | What it is | Where |
 |---|---|---|
-| `snapshot_bytes()` | каноническая байтовая раскладка состояния симуляции | `max_core::game` |
-| `state_checksum` | CRC16 списка юнитов, пакет **45** (`GameManager_GetUnitListChecksum`) | `max_core::crc`, сверяется арбитром каждый ход |
-| `replay_digest_crc` | дайджест воспроизведения партии | `max_core` |
-| `state_digest` | канонический дайджест состояния (включает состояние ИИ) | `max_core::crc` |
+| `snapshot_bytes()` | the canonical byte layout of the simulation state | `max_core::game` |
+| `state_checksum` | the CRC16 of the unit list, packet **45** (`GameManager_GetUnitListChecksum`) | `max_core::crc`, compared by the arbiter every turn |
+| `replay_digest_crc` | the game reproduction digest | `max_core` |
+| `state_digest` | the canonical state digest (incl. the AI state) | `max_core::crc` |
 
-Важно различать:
+It is important to distinguish:
 
-- `state_checksum` (пакет 45) покрывает **только юнитов** и их поля; экономика,
-  задачи ИИ и внутренние счётчики в него не входят;
-- `replay_digest_crc` и `state_digest` шире: включают золото команды, темы
-  исследований, задачи ИИ, напоминания и тепловые карты;
-- поэтому возможна ситуация «`state_checksum` не изменился, а digest'ы
-  сдвинулись» — это нормально и должно быть объяснено в записи о перепине.
+- `state_checksum` (packet 45) covers **only the units** and their fields; the economy,
+  the AI tasks and the internal counters are not part of it;
+- `replay_digest_crc` and `state_digest` are wider: they include the team gold, the research
+  topics, the AI tasks, the reminders and the heat maps;
+- so the "`state_checksum` did not change, but the digests
+  shifted" situation is possible — that is normal and must be explained in the re-pin entry.
 
-`snapshot_bytes` — это раскладка полей, а не «что-то похожее»: порядок полей,
-типы, флаги и границы входят в контракт. Любое изменение раскладки — перепин.
+`snapshot_bytes` is the field layout, not "something similar": the field order,
+the types, the flags and the boundaries are part of the contract. Any layout change — a re-pin.
 
-## 2. Что гарантирует движок
+## 2. What the engine guarantees
 
-- **Фиксированный шаг.** Симуляция идёт 60 шагов в секунду при любой частоте
-  кадров (`FixedStepClock`); рендер не влияет на число шагов.
-- **Своя RNG.** Детерминированный генератор (SplitMix64 + Xoshiro128\*\*) с
-  эталонными векторами из C++; порядок вызовов RNG — часть поведения.
-- **Приказы в порядке поступления.** `submit` только ставит в очередь;
-  `tick` применяет через `events::apply_pending` строго по порядку.
-- **Никакого I/O и времени в ядре.** В `max_core` запрещены файлы, сеть, время,
-  потоки, `f32`/`f64` и итерация по `HashMap`.
-- **Бюджет движения вне снапшота.** `MOVEMENT_CELLS_PER_SECOND` и
-  `DRAIN_UNITS_PER_TICK` — константы темпа, а не состояние; их изменение меняет
-  поведение, но не раскладку.
-- **Карта слотов драйверов вне снапшота.** `slot_drivers` — входная
-  конфигурация партии (как seed), а не состояние симуляции; она фиксируется в
-  заголовке replay.
+- **The fixed step.** The simulation runs 60 steps per second at any frame
+  rate (`FixedStepClock`); the render does not affect the step count.
+- **Its own RNG.** A deterministic generator (SplitMix64 + Xoshiro128\*\*) with
+  the benchmark vectors from C++; the RNG call order is part of the behavior.
+- **The orders in the arrival order.** `submit` only enqueues;
+  `tick` applies through `events::apply_pending` strictly in order.
+- **No I/O and time in the core.** In `max_core` the files, the network, the time,
+  the threads, `f32`/`f64` and iterating over a `HashMap` are forbidden.
+- **The movement budget is outside the snapshot.** `MOVEMENT_CELLS_PER_SECOND` and
+  `DRAIN_UNITS_PER_TICK` are pace constants, not a state; changing them changes
+  the behavior, but not the layout.
+- **The driver-slot map is outside the snapshot.** `slot_drivers` is the game's input
+  configuration (like the seed), not a simulation state; it is pinned in
+  the replay header.
 
-## 3. Что нельзя менять без перепина
+## 3. What cannot be changed without a re-pin
 
-Ниже — перечень мест, где изменение почти наверняка сдвинет эталоны. Это не
-запрет на изменение, а требование оформить перепин.
+Below — the list of the places where a change will almost certainly shift the benchmarks. That is not
+a change prohibition, but a requirement to formalize a re-pin.
 
-| Область | Почему |
+| Area | Why |
 |---|---|
-| Раскладка `snapshot_bytes` (поля, порядок, типы) | ломает побайтовое сравнение и replay |
-| Порядок вызовов RNG | тот же seed даёт другой путь решений |
-| Тик/шаг, темп движения, порядок фаз хода | сдвигает позиции и состояние на границе раунда |
-| Порядок экономики (`manage_economy` → `progress_build_state`) | меняет запас, из которого платит завод |
-| Обновление видимости (`Access_UpdateMapStatus`) | меняет `visible_to_team`, реакции и задачи ИИ |
-| Состояние задач ИИ в снапшоте | меняет `state_digest`, не меняя пакет 45 |
-| Формат сейва V70 | ломает совместимость с оригиналом и QA |
-| Golden-кадры | визуальный эталон 1:1 |
-| Состав `Command` и payload-уровни | ломает провод и replay |
+| The `snapshot_bytes` layout (the fields, the order, the types) | breaks the byte comparison and the replay |
+| The RNG call order | the same seed gives a different decision path |
+| The tick/step, the movement pace, the turn-phase order | shifts the positions and the state at the round boundary |
+| The economy order (`manage_economy` → `progress_build_state`) | changes the stock the factory pays from |
+| The visibility update (`Access_UpdateMapStatus`) | changes `visible_to_team`, the reactions and the AI tasks |
+| The AI-task state in the snapshot | changes `state_digest` without changing packet 45 |
+| The V70 save format | breaks the compatibility with the original and QA |
+| The golden frames | the 1:1 visual benchmark |
+| The `Command` composition and the payload levels | breaks the wire and the replay |
 
-Что **не** входит в снапшот и потому может меняться свободно: `seq` фасада,
-очередь команд, бюджет движения, карта слотов драйверов, состояние драйверов и
-LLM, презентационные параметры (`S`, `aa`, разрешение окна, DPI).
+What is **not** part of the snapshot and so may change freely: the facade's `seq`,
+the command queue, the movement budget, the driver-slot map, the driver and
+LLM state, the presentation parameters (`S`, `aa`, the window resolution, DPI).
 
-## 4. Правила перепина
+## 4. The re-pin rules
 
-Перепин — это не «обновить цифры, чтобы тесты позеленели». Порядок:
+A re-pin is not "update the numbers to make the tests green". The order:
 
-1. **Подтвердить поведение по оракулу.** Истина — Оракул Interplay
-   (`max-original/` + дизассемблер); Оракул Klei — вторичный референс. Если
-   Interplay неоднозначен — вопрос человеку, а не трактовка.
-2. **Зафиксировать причину.** Запись в `analysis/ai-port-status.md`: дата, что
-   именно изменилось, почему (дефект/порт/решение владельца), какие сценарии
-   затронуты. Для golden — запись в `max-brh-qa/plans/golden-triage.md` с
-   коммитом и причиной.
-3. **Обновить пины осознанно.** Константы `*_CRCS` в
-   `max_core/tests/phase5_ai_determinism.rs` и эталоны `p7` меняются только
-   вместе с записью о причине.
-4. **Прогнать гейты.** Прогон
-   `cargo nextest run -p max_core --test phase5_ai_determinism --test p7` —
-   16/16; затем полный `qa_run` + `qa_golden_check`.
-5. **Разделить «устарело» и «регресс».** Осознанное изменение = «устарело»,
-   эталон переснимается с комментарием. Настоящий дрейф = регресс, эталон
-   **не** обновляется, а поведение чинится.
+1. **Confirm the behavior by the oracle.** The truth — the Interplay Oracle
+   (`max-original/` + the disassembler); the Klei Oracle — a secondary reference. If
+   Interplay is ambiguous — a question to the human, not an interpretation.
+2. **Record the reason.** An entry in `analysis/ai-port-status.md`: the date, what
+   exactly changed, why (a defect/a port/an owner decision), which scenarios
+   are affected. For golden — an entry in `max-brh-qa/plans/golden-triage.md` with
+   the commit and the reason.
+3. **Update the pins deliberately.** The `*_CRCS` constants in
+   `max_core/tests/phase5_ai_determinism.rs` and the `p7` benchmarks change only
+   together with the reason entry.
+4. **Run the gates.** The
+   `cargo nextest run -p max_core --test phase5_ai_determinism --test p7` run —
+   16/16; then the full `qa_run` + `qa_golden_check`.
+5. **Distinguish "outdated" and "regression".** A deliberate change = "outdated",
+   the benchmark is re-shot with a comment. A real drift = a regression, the benchmark
+   is **not** updated, the behavior is fixed.
 
-Для golden порог: пиксель считается изменённым при `max|Δканал| > 30`, кадр
-«дрейфнул» при более чем **1 %** таких пикселей. Обновление эталонов без
-обоснования запрещено процессом (правило Q5 в `test-organization.md`).
+For golden the threshold: a pixel counts as changed at `max|Δchannel| > 30`, a frame
+"drifted" at more than **1 %** of such pixels. A benchmark update without
+a justification is forbidden by the process (the Q5 rule in `test-organization.md`).
 
-## 5. История перепинов (сокращённо)
+## 5. The re-pin history (abridged)
 
-История показывает, что перепин — рабочая процедура, а не авария. Полные записи
-с файлами и строками — в `analysis/ai-port-status.md`.
+The history shows that a re-pin is a working procedure, not an accident. The full entries
+with the files and the lines — in `analysis/ai-port-status.md`.
 
-| Дата | Причина | Что сдвинулось |
+| Date | The reason | What shifted |
 |---|---|---|
-| 2026-11-24 | экономика перенесена на начало хода команды, порядок оракула | `state_checksum`/digest'ы сценариев ИИ |
-| 2026-11-24 | `SetInitialMining` перенесён в `spawn_unit` | `research`: `replay_digest_crc`, `state_digest` |
-| 2026-11-24 | починка стройки ИИ (регистрация зданий, `CheckMaterials`, площадки) | `production`: `state_digest` |
-| 2026-11-25 | пропущенный проход видимости в `update_map_status_unit` (sentry) | `factory`/`combat`: `state_digest` |
-| 2026-11-26 | темп анимации взрывов: кадр раз в 5 шагов | `factory`/`combat`: все три дайджеста |
-| 2026-11-27 | пиксельное движение и бюджет в темпе визуала | `recon`/`strategy`/`factory`: дайджесты |
-| 2026-11-29 | учёт потерь `CTInfo::casualties` в снапшоте | `combat`: `replay_digest_crc`, `state_digest` |
-| 2026-12-01 | диагональный шаг: клетка входа — цель шага | позиции ИИ, golden `save-load` |
-| 2026-12-01 | дренаж `task_events_pending` в конце хода | только сценарии с неприменённым приказом движения; пины фазы 5 не сдвинулись |
+| 2026-11-24 | the economy moved to the team's turn start, the oracle order | the AI scenarios' `state_checksum`/digests |
+| 2026-11-24 | `SetInitialMining` moved into `spawn_unit` | `research`: `replay_digest_crc`, `state_digest` |
+| 2026-11-24 | the AI build fix (the building registration, `CheckMaterials`, the sites) | `production`: `state_digest` |
+| 2026-11-25 | the missed visibility pass in `update_map_status_unit` (sentry) | `factory`/`combat`: `state_digest` |
+| 2026-11-26 | the explosion animation pace: a frame every 5 steps | `factory`/`combat`: all three digests |
+| 2026-11-27 | the pixel movement and the budget in the visual pace | `recon`/`strategy`/`factory`: the digests |
+| 2026-11-29 | the `CTInfo::casualties` loss accounting in the snapshot | `combat`: `replay_digest_crc`, `state_digest` |
+| 2026-12-01 | the diagonal step: the entry cell — the step's target | the AI positions, the `save-load` golden |
+| 2026-12-01 | the end-of-turn `task_events_pending` drain | only the scenarios with an unapplied movement order; the phase-5 pins did not shift |
 
-## 6. Пины фазы 5 (AI CRC)
+## 6. The phase-5 pins (AI CRC)
 
-Шесть сценариев ИИ закреплены константами в
-`max_core/tests/phase5_ai_determinism.rs`. Значения (по `ai-plugin-design.md`
-§7.1, гейт G1):
+Six AI scenarios are pinned by constants in
+`max_core/tests/phase5_ai_determinism.rs`. The values (per `ai-plugin-design.md`
+§7.1, the G1 gate):
 
-| Сценарий | `state_checksum` | `replay_digest_crc` | `state_digest` |
+| Scenario | `state_checksum` | `replay_digest_crc` | `state_digest` |
 |---|---|---|---|
 | strategy | `0x71E1` | `0xA02A` | `0x165B` |
 | production | `0x7682` | `0x0404` | `0xE925` |
@@ -125,72 +125,72 @@ LLM, презентационные параметры (`S`, `aa`, разреш�
 | research | `0xCC41` | `0x1240` | `0x755E` |
 | recon | `0x90D4` | `0x0184` | `0x26BE` |
 
-Тест `p7` (`mini_replay_matches_cpp_digest_bit_for_bit`) сверяет replay с
-C++-эталоном. Если меняется сценарий с AI-слотами, таблицу и константы обновляют
-одновременно и записывают причину в `ai-port-status.md`.
+The `p7` test (`mini_replay_matches_cpp_digest_bit_for_bit`) compares the replay with
+the C++ benchmark. If a scenario with AI slots changes, the table and the constants are updated
+simultaneously and the reason is recorded in `ai-port-status.md`.
 
-## 7. Оракулы и приоритет
+## 7. The oracles and the priority
 
-| Оракул | Каталоги | Роль |
+| Oracle | Directories | Role |
 |---|---|---|
-| **Оракул Interplay** | `max-original/`, `max-original-dasm/` | первоисточник истины |
-| **Оракул Klei** | `max-cpp-port/`, `max-cpp-port-docs/` | структура, имена, логика; возможна «отсебятина» |
+| **The Interplay Oracle** | `max-original/`, `max-original-dasm/` | the primary source of truth |
+| **The Klei Oracle** | `max-cpp-port/`, `max-cpp-port-docs/` | the structure, the names, the logic; "own inventions" possible |
 
-Порядок при нестыковке: **Interplay → Klei → человек**. Если Interplay
-неоднозначен или данных мало — остановиться и спросить; самостоятельно выбирать
-трактовку запрещено. Оракулы read-only.
+The order on a mismatch: **Interplay → Klei → the human**. If Interplay
+is ambiguous or the data is scarce — stop and ask; choosing an interpretation on your own
+is forbidden. The oracles are read-only.
 
-## 8. Детерминизм ИИ и драйверов
+## 8. The AI and driver determinism
 
-- **Встроенный ИИ** (`AiPlayer`) — часть движка: его состояние входит в снапшот;
-  путь не мигрирован на командный канал, поведение бит-в-бит прежнее.
-- **Внешний драйвер** (`PlayerDriver`) влияет на мир **только** через `Command`
-  в общую очередь. Прямая мутация состояния, `state_mut`, `ai_mut` запрещены.
-- **Драйвер не получает `GameState::rng`.** Его собственная случайность сеется
-  хостом: `driver_seed = hash(match_seed, driver_id, slot, DRIVER_API_VERSION)`.
-- **Состояние драйвера не входит в снапшот.** Replay партии с LLM — это replay
-  записанных команд; LLM при воспроизведении не вызывается.
-- **Честность наблюдения.** `PlayerView` по умолчанию `FogOfWar`; режим `Full` —
-  только под dev-флагом `dev-unfair-observer`, в релизной сборке недоступен.
-- **Гейт G1.** Добавление драйверов не должно перепинивать пины фазы 5 и `p7`;
-  это проверяется на каждом этапе Ф1/Ф2.
+- **The built-in AI** (`AiPlayer`) — part of the engine: its state is part of the snapshot;
+  the path is not migrated to the command channel, the behavior is bit-for-bit as before.
+- **An external driver** (`PlayerDriver`) affects the world **only** through a `Command`
+  in the common queue. The direct state mutation, `state_mut`, `ai_mut` are forbidden.
+- **A driver gets no `GameState::rng`.** Its own randomness is seeded
+  by the host: `driver_seed = hash(match_seed, driver_id, slot, DRIVER_API_VERSION)`.
+- **A driver's state is not part of the snapshot.** An LLM game's replay is a replay
+  of the recorded commands; the LLM is not called during the reproduction.
+- **The observation honesty.** `PlayerView` is `FogOfWar` by default; the `Full` mode —
+  only under the `dev-unfair-observer` dev flag, unavailable in the release build.
+- **The G1 gate.** Adding drivers must not re-pin the phase-5 pins and `p7`;
+  this is checked on every Ф1/Ф2 stage.
 
-Открытый вопрос (по `ai-port-status.md`): требование «бит-в-бит ИИ» остаётся
-целью или допустимо «та же стратегия, другой seed-путь»? Сейчас тесты
-фиксируют равенство **для одного seed**: два прогона дают одинаковые
-`snapshot_bytes`, `state_checksum`, `replay_digest_crc` и `state_digest`.
+An open question (per `ai-port-status.md`): does the "bit-for-bit AI" requirement stay
+the goal, or is "the same strategy, a different seed path" acceptable? Now the tests
+pin the equality **for one seed**: two runs give the same
+`snapshot_bytes`, `state_checksum`, `replay_digest_crc` and `state_digest`.
 
-## 9. Как проверить детерминизм
+## 9. How to check the determinism
 
 ```sh
 cd max-brh
 
-# пины фазы 5 и p7
+# the phase-5 pins and p7
 cargo nextest run -p max_core --test phase5_ai_determinism --test p7
 
-# два прогона драйвера с одним seed (scripted)
+# two driver runs with one seed (scripted)
 cargo nextest run -p max_drivers --test scripted_driver
 
-# детерминизм событийного потока / RNG драйвера
+# the event-stream / driver-RNG determinism
 cargo nextest run -p max_drivers --test event_adapter_gates
 
-# полный прогон
+# the full run
 cargo nextest run --workspace
 ```
 
-Для визуального слоя детерминизм проверяется отдельно: `presentation_gate`
-доказывает, что HD-режим, `aa` и геометрия окна не меняют
+For the visual layer the determinism is checked separately: `presentation_gate`
+proves that the HD mode, `aa` and the window geometry do not change
 `snapshot_bytes`/`state_digest`.
 
-## Источники
+## Sources
 
-- `max-brh-docs/analysis/ai-port-status.md` — статус порта ИИ, история перепинов, D-детерминизм.
-- `max-brh-docs/architecture/ai-plugin-design.md` §7.1, §7.2, §7.3 — гейты G1, пины, драйверный детерминизм.
-- `max-brh-docs/development/simulation-invariants.md` — каталог E1–E7/C1–C7.
-- `max-brh-docs/development/rust-programming-rules.md` — правила 2–3 (оракулы, чистота).
-- `max-brh-docs/glossary.md` §7 — оракулы и приоритет.
+- `max-brh-docs/analysis/ai-port-status.md` — the AI port status, the re-pin history, the D-determinism.
+- `max-brh-docs/architecture/ai-plugin-design.md` §7.1, §7.2, §7.3 — the G1 gates, the pins, the driver determinism.
+- `max-brh-docs/development/simulation-invariants.md` — the E1–E7/C1–C7 catalog.
+- `max-brh-docs/development/rust-programming-rules.md` — the rules 2–3 (the oracles, the purity).
+- `max-brh-docs/glossary.md` §7 — the oracles and the priority.
 - `max-brh-docs/architecture/client/game-universe-facade.md` — `seq`, `snapshot`, `Dispatcher`.
-- `max-brh-docs/architecture/client/state-model.md` — раскладка состояния и снапшота.
+- `max-brh-docs/architecture/client/state-model.md` — the state and snapshot layout.
 - `max-brh-docs/development/save-load.md` — V70.
-- `max-brh-qa/plans/golden-triage.md` — правила и примеры перепина golden.
-- `max-brh-docs/development/test-organization.md` — Q5, порог golden.
+- `max-brh-qa/plans/golden-triage.md` — the golden re-pin rules and examples.
+- `max-brh-docs/development/test-organization.md` — Q5, the golden threshold.
