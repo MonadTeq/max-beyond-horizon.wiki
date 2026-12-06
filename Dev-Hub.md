@@ -1,11 +1,10 @@
 # Developer hub
 
-The hub for developers, architects, QA and the release engineer: reading
-paths by role and by task, and the entrance to the developer canon. The
-developer pages are planned for the M2 and M3 migration phases; until they
-land, this hub routes to the existing Start pages and the canon indexes.
-The complete catalogue and the owner-roles are fixed in the
-[migration plan](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design-migration.md) §3.
+The entrance to the developer section: reading paths by role and by task for
+developers, architects, QA and the release engineer, plus the complete page
+list and the canon index. The section covers the client, the determinism
+model, the network, the AI, the remaster, the build and the release; the
+player-facing pages live in the [[Player hub|Player-Hub]].
 
 **Canon:** [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §6 — the document map;
 [development/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/README.md) — the development documents index;
@@ -14,73 +13,84 @@ The complete catalogue and the owner-roles are fixed in the
 
 ## Start here
 
-1. [[Quick start|Start-Quick-Start]] — the build and the first run.
-2. [[Repository map|Start-Repo-Map]] — the tree and the oracles.
-3. [AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) — the roles and the general rules every agent follows.
-4. [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) — the compendium of the project norms.
-5. [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §6 — which document answers which area.
+1. [[Contributing|Dev-Contributing]] — the rules, the workflow and the pre-commit checklist.
+2. [[Architecture and layers|Dev-Architecture]] — the layers and where new code belongs.
+3. [[The engine (max_core)|Dev-Engine]] — the state model and the facade.
+4. [[Domain model|Dev-Domain-Model]] — the domain language every role shares.
+5. [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) — the compendium of the project norms.
 
 ## By task
 
 | I want to ... | Read ... |
 |---|---|
-| Build and test the client | [[Quick start|Start-Quick-Start]], [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) |
-| Understand the layers | [architecture/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/README.md) |
-| Change the simulation | [state-model.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/state-model.md) |
-| Change the AI | [ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md) |
-| Keep the simulation deterministic | [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.4 |
-| Work on the network protocol | [protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) |
-| Add tests | [test-organization.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/test-organization.md) |
-| Ship a release | [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md) |
-
-<!-- Planned pages (M2–M3): Dev-Architecture, Dev-Domain-Model, Dev-Engine, Dev-Determinism, Dev-Network, Dev-AI, Dev-Remaster, Dev-Build, Dev-QA-and-CI, Dev-Release, Dev-Performance, Dev-Analysis-and-RE, Dev-Contributing, Dev-Documentation. They join the sidebar when they land; the catalogue and the owner-roles are fixed in wiki-design-migration.md §3. -->
+| Build and run the client | [[Build and toolchain|Dev-Build]], [[Quick start|Start-Quick-Start]] |
+| Place new code in the right layer | [[Architecture and layers|Dev-Architecture]] |
+| Name a domain entity correctly | [[Domain model|Dev-Domain-Model]] |
+| Change the simulation | [[The engine (max_core)|Dev-Engine]] |
+| Keep the simulation bit-for-bit | [[Determinism, snapshot and CRC|Dev-Determinism]] |
+| Work on the session protocol | [[Network protocol|Dev-Network]] |
+| Add or change an AI driver | [[AI as an order source|Dev-AI]] |
+| Produce or change HD assets | [[HD remaster|Dev-Remaster]] |
+| Add tests or wire CI | [[QA and CI|Dev-QA-and-CI]] |
+| Measure performance | [[Performance and profiling|Dev-Performance]] |
+| Analyze behavior against the oracles | [[Analysis and reverse engineering|Dev-Analysis-and-RE]] |
+| Ship a release | [[Release engineering|Dev-Release]] |
+| Update the documentation | [[The documentation system|Dev-Documentation]] |
 
 ## By role
 
 | Role | Path |
 |---|---|
-| Developer | [rust-programming-rules.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/rust-programming-rules.md), [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md), [test-organization.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/test-organization.md) |
-| Architect | [architect-rules.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/architect-rules.md), [architecture/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/README.md) |
-| Analyst | [analyst-rules.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/analyst-rules.md), [domain-map.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/domain-map.md) |
-| QA | [qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md), [test-organization.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/test-organization.md) |
-| Release Engineer | [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md), [distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) |
+| Developer | [[The engine (max_core)|Dev-Engine]], [[Build and toolchain|Dev-Build]], [[QA and CI|Dev-QA-and-CI]] |
+| Architect | [[Architecture and layers|Dev-Architecture]], [[Network protocol|Dev-Network]], [[AI as an order source|Dev-AI]] |
+| Analyst | [[Domain model|Dev-Domain-Model]], [[Analysis and reverse engineering|Dev-Analysis-and-RE]] |
+| QA | [[QA and CI|Dev-QA-and-CI]], [[Determinism, snapshot and CRC|Dev-Determinism]] |
+| Release Engineer | [[Release engineering|Dev-Release]], [[Build and toolchain|Dev-Build]] |
+| Graphics Programmer | [[HD remaster|Dev-Remaster]], [[Performance and profiling|Dev-Performance]] |
 
 ## All pages in this section
 
-<!-- M2–M3: the 14 pages listed in the planned-pages comment above; in M1 the section holds this hub only. -->
-
-Until the developer pages land, the section holds this hub only; the landing
-order and the owner-roles are fixed in the
-[migration plan](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design-migration.md) §3.
+- [[Architecture and layers|Dev-Architecture]] — layers, crates and boundaries.
+- [[Domain model|Dev-Domain-Model]] — the DSL, the classifier and the unit names.
+- [[The engine (max_core)|Dev-Engine]] — the state, the facade and the saves.
+- [[Determinism, snapshot and CRC|Dev-Determinism]] — snapshot, CRC and re-pins.
+- [[Network protocol|Dev-Network]] — the protocol, the packets and the barriers.
+- [[AI as an order source|Dev-AI]] — drivers, observation and the LLM path.
+- [[HD remaster|Dev-Remaster]] — the presentation-only HD layer.
+- [[Build and toolchain|Dev-Build]] — features, the build matrix and the local gate.
+- [[QA and CI|Dev-QA-and-CI]] — the test pyramid, the runner and the CI locks.
+- [[Release engineering|Dev-Release]] — versions, artifacts and the release gates.
+- [[Performance and profiling|Dev-Performance]] — Tracy, RenderDoc and the measurement gate.
+- [[Analysis and reverse engineering|Dev-Analysis-and-RE]] — the fix cycle and the RE bench.
+- [[The documentation system|Dev-Documentation]] — canon versus wiki and the wiki gates.
+- [[Contributing|Dev-Contributing]] — the rules and the pre-commit checklist.
 
 ## Canon index
 
 - [development/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/README.md) — the development documents.
 - [architecture/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/README.md) — the architecture documents.
+- [analysis/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/README.md) — the analysis reports.
+- [qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md) — the QA hub.
 - [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §6 — the document map with the area assignments.
 
 ## FAQ
 
-**Where do I start reading as a new developer?**
-[[Quick start|Start-Quick-Start]], then [AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) and
+**Where do I start as a new developer?**
+[[Contributing|Dev-Contributing]], then
+[AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) and
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) — in that order.
 
 **Which rules are non-negotiable?**
 The hard requirements bind humans and agents alike —
 [hard-requirements.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hard-requirements.md) HR-1.1–HR-7.x.
 
-**Where does new code belong?**
-The layer boundaries decide; a new crate needs the Architect's consent —
-[conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §1 and §2.
-
-**How do commits and messages work?**
-Conventional Commits, one task per commit, the pre-commit checklist —
-[conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §5 and
-[AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md).
+**Where do the facts live?**
+In `docs/`, `AGENTS.md`, `CHANGELOG.md` and the oracles; the wiki only points
+at them ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §4.2).
 
 **Who maintains these pages?**
-The owner-roles per page review their pages; the catalogue assigns each page
-a role — the [migration plan](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design-migration.md) §3.
+Each page has an owner-role that reviews it; the catalogue assigns the roles —
+the [migration plan](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design-migration.md) §3.
 
 ## See also
 

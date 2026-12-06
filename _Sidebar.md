@@ -8,7 +8,21 @@
 * [[Player hub|Player-Hub]]
 
 **Developer**
+* [[AI as an order source|Dev-AI]]
+* [[Analysis and reverse engineering|Dev-Analysis-and-RE]]
+* [[Architecture and layers|Dev-Architecture]]
+* [[Build and toolchain|Dev-Build]]
+* [[Contributing|Dev-Contributing]]
+* [[Determinism, snapshot and CRC|Dev-Determinism]]
+* [[The documentation system|Dev-Documentation]]
+* [[Domain model|Dev-Domain-Model]]
+* [[The engine (max_core)|Dev-Engine]]
 * [[Developer hub|Dev-Hub]]
+* [[Network protocol|Dev-Network]]
+* [[Performance and profiling|Dev-Performance]]
+* [[QA and CI|Dev-QA-and-CI]]
+* [[Release engineering|Dev-Release]]
+* [[HD remaster|Dev-Remaster]]
 
 **Oracles**
 * [[Oracles hub|Oracle-Hub]]
@@ -16,19 +30,3 @@
 **Reference**
 * [[Changelog|Ref-Changelog]]
 * [[Glossary|Ref-Glossary]]
-
-**Legacy (being migrated)**
-
-The legacy pages keep their place until the migration phases M2–M4 retire
-them. The generated sidebar does not list them yet, so the wiki checker stays
-red on this section by design until then; do not extend it.
-
-* [[The Developer Almanac|Developer-Almanac]]
-* [[Architecture|Almanac-Architecture]]
-* [[Determinism|Almanac-Determinism]]
-* [[Testing|Almanac-Testing]]
-* [[Remaster and art|Almanac-ArtRemaster]]
-* [[AI and LLM|Almanac-AI]]
-* [[Release|Almanac-Release]]
-* [[Hotkeys|Hotkeys]]
-
