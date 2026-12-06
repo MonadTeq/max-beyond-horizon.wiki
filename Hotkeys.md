@@ -1,3 +1,5 @@
 # Hotkeys (moved)
 
-This page moved to `Player-Controls` (the player section, lands in the M4 migration phase).
+This page moved to [[Controls and hotkeys|Player-Controls]].
+It stays only while inbound links exist; it is removed one release after
+the migration release.
