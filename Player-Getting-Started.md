@@ -22,8 +22,7 @@ in [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/de
 ## 2. The original data
 
 The game plays the original resources, which are not in the repository: the
-required files (`MAX.RES`, the palettes, the maps and the sprites) and the
-data-directory flags are fixed in
+required files and the data-directory flags are fixed in
 [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Game data.
 
 ## 3. The first match
@@ -63,7 +62,9 @@ The save directory rule is fixed in
 
 **Is the game complete?**
 The state is fixed in
-[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1; the wiki's status line is the Snapshot on [[Home]].
+[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1; versions and statuses appear on the wiki only inside the
+Snapshot blocks of the four whitelisted pages, [[Home]] among them —
+[wiki-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design.md) §3.5.
 
 ## See also
 

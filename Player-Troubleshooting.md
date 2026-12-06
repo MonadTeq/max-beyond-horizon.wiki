@@ -28,10 +28,10 @@ conflict rules and every key are documented in
 
 ## 3. Known defects
 
-The open defects are tracked by area (economy, combat, visuals, functional
-gaps) in
-[qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §1–§5; the summary of what is not implemented
-versus the original is
+The open defects are tracked by area in
+[qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) — §1 the economy, §2 the combat, §3 the
+visuals, §4 the functional gaps, §5 the test debt; the summary of what is
+not implemented versus the original is
 [gap-report-2026-12-05.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/gap-report-2026-12-05.md); the release limitations
 are [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md).
 
@@ -40,7 +40,7 @@ are [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/m
 The report procedure and the triage are fixed in
 [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §The procedure; a goal closes only after the
 owner's explicit confirmation —
-[qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md).
+[AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) rule 4.
 
 ## FAQ
 
@@ -54,7 +54,9 @@ Conflicts are launch errors with a visible message —
 
 **Where are the known problems listed?**
 By area in
-[qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §1–§5, with the release limitations in
+[qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) — §1 the economy, §2 the combat, §3 the
+visuals, §4 the functional gaps, §5 the test debt — with the release
+limitations in
 [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md).
 
 **How do I report a defect?**

@@ -52,15 +52,18 @@ The consumption rates and the payment rules are fixed in
 [game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §1 and §3.
 
 **Why did my building stop?**
-The shortage pauses and the optimization order are fixed in
-[game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §5.
+Two distinct rules: a construction shortage pauses the building and keeps
+the queue —
+[game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §3; a power deficit
+shuts consumers down in a fixed order — §5.
 
 **How do I split a mine's output?**
 The allocation rules are fixed in
 [game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §4.
 
 **Where are the unit names and properties?**
-The DSL terms are
+The units and their properties are
+[unit-properties.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-properties.md); the DSL resource terms are
 [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §6 and
 [domain-map.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/domain-map.md).
 

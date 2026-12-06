@@ -22,9 +22,9 @@ with the original is summarized in
 
 ## 2. The session screen
 
-The map, the top row, the left panel, the minimap, the unit portrait and the
-modal windows (Build, Research, Upgrade, Allocation, Transfer, Reports, Unit
-Stats, Save/Load, Help, Preferences). The window layout reference is
+The map, the top row, the left panel, the minimap and the unit portrait; the
+modal windows are catalogued in
+[control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.3. The window layout reference is
 [visual-1to1-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/visual-1to1-status.md) §2.4; the menu resources and their
 coordinates are §2.6; what is implemented is summarized in §3.
 

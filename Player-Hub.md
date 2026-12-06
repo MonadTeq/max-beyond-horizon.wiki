@@ -63,7 +63,9 @@ the pages route to the canon and never restate its facts.
 
 **Is the game complete?**
 The project state and the roadmap are fixed in
-[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1–§3; the Snapshot on [[Home]] is the wiki's only status line.
+[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1–§3; versions and statuses appear on the wiki only inside
+the Snapshot blocks of the four whitelisted pages, [[Home]] among them —
+[wiki-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design.md) §3.5.
 
 **Do I need the repository to play?**
 No — a player needs a build and the original data; the paths are in

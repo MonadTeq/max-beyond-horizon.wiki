@@ -27,8 +27,8 @@ and the artifacts are indexed in
 ## 3. How analyses use it
 
 Analysis reports cite the oracle by source position and record the behavior
-with references; the materials and the citation discipline are
-[analysis/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/README.md) §Where the RE materials live.
+with references; the index of the analysis materials is
+[analysis/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/README.md).
 
 ## 4. The read-only rule
 

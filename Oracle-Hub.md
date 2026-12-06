@@ -15,7 +15,7 @@ the original game and the RE bench, the C++ port and the mismatch procedure.
 2. [[Klei oracle|Oracle-Klei]] — the C++ port and its deviations.
 3. [[Cross-check|Oracle-Cross-Check]] — the mismatch procedure.
 4. [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §7 — the definitions and the priority.
-5. [analysis/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/README.md) — how analyses cite the oracles.
+5. [analysis/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/README.md) — the index of the analysis materials.
 
 ## By task
 
