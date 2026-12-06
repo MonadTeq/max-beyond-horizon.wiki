@@ -57,10 +57,10 @@ stay in the canon; the wiki does not copy them.
 ## 4. Unit names
 
 [unit-name-review.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-name-review.md) is the name authority: it fixes, per unit,
-the Rust identifier used in code, the user-friendly name displayed in the
-game UI, and the pending renames of current code. The owner decisions it
-records (the alien derelicts, "Ground Attack Plane" for `BOMBER`, and the
-others) bind the Developer. `domain-map.md` is aligned with it
+the Rust identifier used in code and the user-friendly name displayed in the
+game UI. The owner decisions it records (the alien derelicts, "Ground Attack
+Plane" for `BOMBER`, and the others) bind the Developer. `domain-map.md` is
+aligned with it
 ([unit-name-review.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-name-review.md) "Name authority").
 
 ## FAQ

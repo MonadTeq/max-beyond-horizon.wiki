@@ -15,43 +15,35 @@ the canon; this page routes to them.
 The Rust toolchain is pinned by `rust-toolchain.toml`; Windows builds are
 native MSVC (no Docker, no mingw)
 ([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Required tools"). The `max_app` features decide the
-artifact shape:
-
-- `sdl-from-source` (default) — an SDL3 window built from the vendored
-  source via CMake;
-- `sdl` / `sdl-vcpkg` — a window with a system or vcpkg SDL3;
-- `sound` — sound output;
-- `tls` — TLS for the LLM HTTPS provider.
-
-The full feature table and the combination rules are in
+artifact shape: the feature set, the combination rules and which feature
+yields which artifact are fixed in
 [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "`max_app` features".
 
 ## 2. The build matrix
 
-| Artifact | Build | Canon section |
-|---|---|---|
-| Game build (window, sound) | `build-windows-ui.ps1` | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Windows game build" |
-| Console client build (headless) | `build-windows-console.ps1` | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Windows console client build" |
-| Linux build and archive | `release.sh` | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Linux build + archive" |
-| C++ headless (the arbiter) | `build/docker-build-linux-server.sh` | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "C++ headless" |
+| Artifact | Canon section |
+|---|---|
+| Game build (window, sound) | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Windows game build" |
+| Console client build (headless) | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Windows console client build" |
+| Linux build and archive | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Linux build + archive" |
+| C++ headless (the arbiter) | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "C++ headless" |
 
 The build terms (game build, console client build, native MSVC build,
 binary) are fixed in
-[glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §3. The original data is required to run;
-`--data-dir`/`--assets-dir` point at it
-([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Game data").
+[glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §3. The original data is required to run; the
+data-path flags are fixed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "Game data".
 
 ## 3. The local gate
 
-`bash ci.sh` runs the full local gate — stages 0–4: gates → client →
-QA/golden → soak — in Docker. CI (`ci.yml`) is the only judge; `ci.sh` is a
-local convenience, not a substitute
-([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §0.3). Quick native iteration is
-`cargo check`/`cargo test` in the three configurations
-([agent-programmer.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/agent-programmer.md) §4).
+`ci.sh` runs the full local gate in Docker; the stage list is fixed in the
+script. CI (`ci.yml`) is the only judge; `ci.sh` is a local convenience, not
+a substitute
+([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §0.3). The quick native iteration checks are in
+[agent-programmer.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/agent-programmer.md) §4.
 
-The C++ reference vectors (`game-client/tools/*_vectors/`) repeat the oracle
-formulas and are compared bit-for-bit by the Rust tests
+The C++ reference vectors repeat the oracle formulas and are compared
+bit-for-bit by the Rust tests
 ([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "C++ vectors").
 
 ## 4. Distribution builds
@@ -64,17 +56,17 @@ topic of [[Release engineering|Dev-Release]].
 ## FAQ
 
 **How do I build the windowed client?**
-`cargo run -p max_app` (SDL3 from source by default); the ready Windows
-artifact comes from `build-windows-ui.ps1`
-([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md)).
+The commands are in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Build; the ready Windows artifact comes
+from the standard build script ("Windows game build").
 
 **What is the fastest logic check?**
-`cargo check --no-default-features` and `cargo test --no-default-features`
-natively ([agent-programmer.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/agent-programmer.md) §4).
+The native no-default-features checks are in
+[agent-programmer.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/agent-programmer.md) §4.
 
 **Which feature builds the headless client?**
-`--no-default-features` — no SDL3 and no sound at build or run time
-([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md)).
+The headless feature set is fixed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "`max_app` features".
 
 **Who judges a change: `ci.sh` or CI?**
 CI is the only judge; `ci.sh` is a local convenience

@@ -38,8 +38,8 @@ The job composition and the gate descriptions are
 
 ## 2. The gates
 
-- **G5.2** — the tag only on a clean tree, with green `ci.yml` and `ci.sh`
-  (stages 1–4) on the tagged commit
+- **G5.2** — the tag only on a clean tree, with green `ci.yml` and the full
+  `ci.sh` run on the tagged commit
   ([release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md)).
 - **G5.1** — the full run on the tag: the checksum verification and the
   actually-published assets

@@ -9,7 +9,7 @@ points at them.
 [diff-testing-headless.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/diff-testing-headless.md) — the differential testing against the C++ headless;
 [hard-requirements.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hard-requirements.md) HR-3.2, HR-3.4 — the re-pin and RNG rules;
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.4, §3.3 — the determinism and golden/CRC norms;
-[ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md) — the phase 5 CRC scenarios and re-pins;
+[ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md) — the AI CRC scenarios and re-pins;
 [golden-triage.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/golden-triage.md) — the re-pin procedure.
 
 ## 1. The model
@@ -18,25 +18,20 @@ The game is a deterministic lockstep simulation: every participant simulates
 the whole world from the same seed and data, and only orders and barriers
 travel over the network. The state is covered by `snapshot_bytes`, the state
 digests (`state_digest`, `replay_digest`) and the CRC16 that travels in the
-packet 45 barrier as the team's unit-list checksum
+CRC barrier as the team's unit-list checksum
 ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.4;
 [packets-quickref.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/packets-quickref.md)).
 
-Reference vectors are verified against the C++ generators in
-`game-client/tools/*_vectors/`
+Reference vectors are verified against the C++ generators
 ([build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) "C++ vectors"). The C++ headless does not emit the
-digest, but its packet 45 CRC (`GameManager_GetUnitListChecksum` = the Rust
-`state_checksum`) is verified by the arbiter every turn
+digest, but its unit-list checksum is verified by the arbiter every turn
 ([diff-testing-headless.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/diff-testing-headless.md) "Quick answers").
 
 ## 2. The invariants
 
-The catalog fixes fifteen checkable properties distilled from the Klei Oracle
-branches: economy E1–E7 (factory raw consumption, powered-on consumption,
-mining output, the mine cap, complex isolation, the fuel reserve, the
-non-negative balance) and combat C1–C8 (reaction conditions, visibility,
-submarine stealth, ammunition, speed per step, damage, destruction, speed per
-shot). The selection rule is "no property — no test"
+The catalog fixes the checkable properties distilled from the Klei Oracle
+branches — the economy properties and the combat properties, with the
+selection rule "no property — no test"
 ([simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md)).
 
 ## 3. Re-pins: the only legal procedure
@@ -49,11 +44,10 @@ acceptance (HR-3.2). Golden frames change only through the triage in
 an explanation in the commit
 ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §3.3).
 
-The per-phase pins (phases 1–5 of the engine coverage and the p7
-mobilization stage) are recorded where they were made: the phase 5 AI CRC
-scenarios and their re-pins live in
-[ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md) ("Phase 5" and the CRC sections), and
-the porting stages P0–P7 are summarized in
+The per-phase pins are recorded where they were made: the AI CRC scenarios
+and their re-pins live in
+[ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md), and the porting stages are
+summarized in
 [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §7.
 
 ## 4. The RNG
@@ -93,8 +87,8 @@ a state-affecting path — all forbidden by HR-3.4
 ([hard-requirements.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hard-requirements.md)).
 
 **How is a desync found?**
-The packet 45 CRC comparison at every turn end; a mismatch produces packet 51
-and the state synchronization path
+The CRC comparison at every turn end; a mismatch triggers the state
+synchronization path
 ([packets-quickref.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/packets-quickref.md)).
 
 ## See also

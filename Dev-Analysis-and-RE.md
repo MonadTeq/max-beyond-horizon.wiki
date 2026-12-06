@@ -27,8 +27,8 @@ status and plan, the playtest defect reports, the mechanics specifications
 (coast/shot/splash), the AI port status, the render diagnosis and the
 assessments. Each report follows the fix-cycle shape and cites the oracles;
 the AI port status
-([ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md)) is the largest example: phases,
-divergences, CRC re-pins and the owner questions.
+([ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md)) records the phases, divergences,
+CRC re-pins and the owner questions.
 
 ## 3. The RE bench
 

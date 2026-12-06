@@ -31,19 +31,10 @@ mapping are fixed in [rust-programming-rules.md](https://github.com/MonadTeq/max
 
 ## 2. The crate map
 
-The refinements for the newer crates, per
-[conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.2:
-
-| Crate | Layer / role |
-|---|---|
-| `max_types` | the foundation: base domain types; depends on nothing |
-| `max_app`, `max_render` | UI |
-| `max_core` | Application |
-| `max_net`, `max_assets` | Infrastructure |
-| `max_drivers` | the command-injection layer between the match runtime and the order sources; does not depend on `max_app` |
-| `max_ai_llm` | an LLM adapter on top of `max_drivers` |
-
-The crate-by-crate overview and the overall diagram live in
+The crate map is the three-layer summary of §1. The layer refinements for
+the crates added after that map are fixed in
+[conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.2, and the crate-by-crate overview with
+the overall diagram lives in
 [architecture/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/README.md).
 A new crate is added only with a layer justification and the Architect's
 consent ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §1).

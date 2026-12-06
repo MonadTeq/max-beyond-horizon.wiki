@@ -25,13 +25,13 @@ projection per structure is fixed in
 
 ## 2. The facade
 
-`GameUniverse` is a thin owning wrapper over `GameState` with five pillars:
+`GameUniverse` is a thin owning wrapper over `GameState` with four pillars —
 `submit` (the single point of change), `tick` (the single point of time
-advancement), `snapshot`/`delta_since` (pull state output),
-`subscribe` (the pull event stream) and
-`drain_outgoing`/`submit_remote` (the only contact with the transport). The
-facade knows nothing about rendering and the network; the `Dispatcher` trait
-delegates routing and the barrier FSM
+advancement), `snapshot`/`delta_since` (pull state output) and
+`subscribe` (the pull event stream) — plus the transport contact
+`drain_outgoing`/`submit_remote` (DTOs, not the protocol). The facade knows
+nothing about rendering and the network; the `Dispatcher` trait delegates
+routing and the barrier FSM
 ([game-universe-facade.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-universe-facade.md) §0).
 
 The implementation went in three stages, all recorded in
@@ -45,18 +45,9 @@ generic `App<D: Dispatcher>` and the network driver through the facade
 ## 3. The module map
 
 [max_core FILES.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/game-client/crates/max_core/FILES.md) lists every module of the crate
-with its path and one line of purpose. The main areas:
-
-- `game` — the game state, the tick loop and the team-turn machine;
-- `unit_order` — the order machine: `UnitOrder` × `UnitOrderState`;
-- `production`, `combat`, `economy` — the mechanics subsystems;
-- `ai` — the built-in AI port (`AiPlayer`, `TaskManager`, threat maps);
-- `save` / `save_write` — the V70 format reader and writer;
-- `crc`, `rng` — the state digests and the deterministic RNG;
-- `universe` — the `GameUniverse` facade;
-- `observer` — the `PlayerView` projection for order sources.
-
-The map is maintained with the code: a new module enters `FILES.md` in the
+with its path and one line of purpose; it is the first reference for placing
+a new mechanic. The map is maintained with the code: a new module enters
+`FILES.md` in the
 same commit that adds it ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.7).
 
 ## 4. Saves
@@ -74,11 +65,10 @@ Fields that exist in V70 but not in the simulation live in `SaveMeta` and are
 
 ## 5. Known divergences and backlog
 
-The turn model is a recorded divergence: in the original, orders execute at
-the end of the turn, while the port executes them at planning; the fix is a
-separate task and the CRC will legally change. The related golden drift is
-tracked in the same backlog entry
-([PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §8).
+The known divergences from the original — the turn model and the related
+golden drift — are tracked with their fix conditions in the backlog
+([PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §8). A fix changes the CRC only through the legal re-pin
+procedure of [[Determinism, snapshot and CRC|Dev-Determinism]].
 
 ## FAQ
 

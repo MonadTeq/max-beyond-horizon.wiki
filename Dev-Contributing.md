@@ -53,18 +53,24 @@ until fixed; the blocker table is §7 of
 HR-6.1 is mandatory before every commit; any failed item means the change is
 not ready ([hard-requirements.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hard-requirements.md) §6):
 
-1. Everything added is EN, UTF-8 without BOM, no mojibake, typographic
-   `—`/`→`/`×`/`§` (HR-1.1–HR-1.4).
-2. The file keeps one responsibility and at most 800 non-test lines; tests
-   are in the right place by type (HR-2.1–HR-2.4).
-3. Oracles untouched; CRC/golden changed only deliberately and against the
-   oracle; no `thread_rng`; `unsafe` justified (HR-3.1–HR-3.5).
-4. `cargo fmt --check` and the blocking clippy gate green; no dead links
-   introduced (HR-4.1–HR-4.3).
-5. One commit — one task; Conventional Commits, EN imperative
-   (HR-4.4, HR-5.4).
-6. The canon re-checked before approval; no memos left in code
+<!-- mirror: docs/development/hard-requirements.md §6 -->
+
+1. Language and encoding — everything added is EN, UTF-8 without BOM, no
+   mojibake, typographic `—`/`→`/`×`/`§` (HR-1.1–HR-1.4).
+2. Structure — the file keeps one responsibility and is at most 800
+   non-test lines; tests are in the right place by type (HR-2.1–HR-2.4).
+3. Invariants — the oracles untouched; CRC/golden changed only deliberately
+   and against the oracle; no `thread_rng` in the simulation; `unsafe`
+   justified (HR-3.1–HR-3.5).
+4. Quality — `cargo fmt --check` and `cargo clippy --workspace --all-targets
+   -- -D warnings -A <allowlist>` green; no dead links introduced
+   (HR-4.1–HR-4.3).
+5. Commit — one task, Conventional Commits, EN imperative (HR-4.4, HR-5.4).
+6. Agent — the canon re-checked before approval; no memos left in code
    (HR-5.5, HR-5.6).
+
+Mirrored checklist:
+[hard-requirements.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hard-requirements.md) §6 (HR-6.1); the canon wins.
 
 ## FAQ
 

@@ -17,7 +17,7 @@ that submits orders into the **same** lockstep command channel as a human —
 `Command` → `GameUniverse::submit` → queue → `tick` → `apply_command`. The
 engine knows nothing about plugins; it distinguishes only who drives the slot.
 The oracle already works this way: the menus and the C++ AI call the same
-`UnitsManager_SetNewOrder`, which broadcasts the same packet 08
+`UnitsManager_SetNewOrder`, which broadcasts the same order packet
 ([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §0–§3).
 
 The layers: adapters (builtin / script or WASM plugin / LLM) → the order
@@ -29,8 +29,8 @@ network ([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/bl
 
 The built-in `AiPlayer` is a full C++ port inside `max_core`: weight tables,
 strategy, production, combat, research, reconnaissance and the fleet. The
-port phases (A.1–A.6), the closed bug fixes (phase B), the remaining
-divergences and the deliberate deviations are tracked in
+port phases, the closed bug fixes, the remaining divergences and the
+deliberate deviations are tracked in
 [ai-port-status.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/ai-port-status.md). AI determinism follows the owner's
 decision: the same strategy and a different seed path; a bit-for-bit RNG path
 is not required ([PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1.2.1).
@@ -56,9 +56,10 @@ texture (map, own units, visible enemies, economy, research, events, the
 tool schema), the reply is parsed into tool calls, validated and submitted as
 commands; failures and exhaustion fall back through the ladder
 `Pass → BuiltinForTurn → BuiltinForMatch`. The provider is an
-OpenAI-compatible API, swappable by configuration, with DeepSeek as the first
-provider; the model is configured per slot, and the bot's name in the UI is
-the model name ([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §5–§6,
+OpenAI-compatible API, swappable by configuration; the first provider is
+fixed in [ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §5.3. The model is
+configured per slot, and the bot's name in the UI is the model name
+([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §5–§6,
 §9.0).
 
 ## 5. Fair Play and determinism
@@ -82,8 +83,8 @@ Through the common `Command` channel — the same path as a human's input
 flag ([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §4.2).
 
 **Is the built-in AI migrated to the command channel?**
-The analysis and recommendation exist; the owner's decision is pending
-([ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §9.5).
+The analysis and the recommendation are in
+[ai-plugin-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/ai-plugin-design.md) §9.5.
 
 **What keeps the AI honest?**
 HR-3.3 Fair Play plus the observation and RNG gates of

@@ -26,8 +26,7 @@ Tests live in three places by type, never by convenience:
 - **golden/CRC** — `qa/golden/` (committed references), not in `src/`.
 
 The placement principle (why two places, not one), the role requirements
-(A1–A5, Ar1–Ar6, Q1–Q6, D1–D10) and the "on touch" migration status of the
-grandfathered `src/` clusters are in
+and the "on touch" migration rule of the grandfathered `src/` clusters are in
 [test-organization.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/test-organization.md). New integration tests in
 `src/` are forbidden by a grep gate in `ci.yml`
 ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §3.1).
@@ -49,12 +48,11 @@ the UTF-8/BOM gate and the test-placement grep gate
 
 ## 3. The QA runner
 
-The `qa_run` driver executes `.qa` scripts through the client's real input
-handlers without SDL (`click`/`key`/`tick`/`assert` and the high-level
-`menu`/`setup`/`mobilize`/`landing` commands); `qa_golden_check` compares the
-frames against `qa/golden/` with a 1 % drift threshold. Every test case in
-`qa/suite/` carries its automation mapping
-([qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md)). The QA strategy and the layers are
+The `qa_run` driver executes the `.qa` scripts through the client's real
+input handlers without SDL, and the golden checker compares the frames
+against the committed references. The command dictionary, the drift
+threshold and the test-case → automation mapping are in
+[qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md) (Quick start). The QA strategy and the layers are
 [qa-plan.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-plan.md); open defects live in
 [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md).
 
@@ -73,8 +71,8 @@ By type: private → `src/` unit; public API only → `tests/`; golden/CRC →
 `qa/` ([test-organization.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/test-organization.md)).
 
 **How do I run one scenario?**
-`cargo run -p max_app --no-default-features --example qa_run -- <script>.qa <out>`
-([qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md) "Quick start").
+The one-script and full-suite commands are in
+[qa/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/README.md) "Quick start".
 
 **When may a golden frame change?**
 Only deliberately, with an explanation and a triage entry

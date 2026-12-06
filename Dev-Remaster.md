@@ -12,23 +12,23 @@ art bank and the GPU effects. Numbers, tags and gates live in the canon.
 
 ## 1. The key principle
 
-HD is **presentation only**: the simulation, the network model,
-`snapshot_bytes`/`state_digest`/CRC and the 1:1 golden sets do not change by a
-single byte. The remaster is an optional texture-substitution layer over the
-1:1 render with per-asset fallback; pixel-perfect `S = 1` stays the
-byte-for-byte reference, and the default mode is HD `S = 2`
+HD is **presentation only**: the simulation, the network model, the digests
+and the 1:1 golden sets do not change by a single byte. The remaster is an
+optional texture-substitution layer over the 1:1 render with per-asset
+fallback; the pixel-perfect mode stays the byte-for-byte reference, and the
+default mode is fixed in the canon
 ([remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Key principle";
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.5).
 
 ## 2. Modes and the pipeline
 
-`RenderScale` has three modes: `S=1` PixelPerfect (unchanged) and `S∈{2,4}`
-HD with a logical frame of `640·S × 480·S`; UI coordinates, clicks, the
-camera and the simulation stay in `640×480`
-([remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Presentation modes"). The pipeline is
-`lossless → basisu → .ktx2 + manifest (content-hash) → target/remaster/ →
-pure-Rust transcoder → substitution in sdl_window → fallback to MAX.RES`
-([remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Asset pipeline").
+`RenderScale` has the PixelPerfect mode (unchanged) and the HD modes; the
+logical frame per mode, and the base resolution that UI coordinates, clicks,
+the camera and the simulation stay in, are fixed in
+[remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Presentation modes". The pipeline
+stages — from the lossless sources through the container and the manifest to
+the transcoder, the substitution and the fallback — are specified in
+[remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Asset pipeline".
 
 The recolor model is index-domain HD with a palette LUT on the GPU: team
 colors, brightness and palette cycles stay index-driven, so the recoloring
@@ -38,25 +38,24 @@ index+coverage maps, tiles carry index maps only where cycles apply
 
 ## 3. The art bank
 
-The HD sources live in `game-assets/hd/` (`sources_x2/`, `sources_x4/`,
-`meta/`); the sources are frozen once (PNG + SHA-256), and CI does not run the
+The HD sources live in the asset bank, frozen once, and CI does not run the
 neural networks. The per-class pipeline (upscalers, the index-domain
-quantization, seam locking), the phases, the gates G1–G7 and the owner
-decisions are fixed in
-[hd-art-production.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hd-art-production.md). The tools are `qa/tools/art-bank`
-and `qa/tools/remaster-encode`
-([hd-art-production.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hd-art-production.md)).
+quantization, seam locking), the phases, the gates and the owner decisions
+are fixed in
+[hd-art-production.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hd-art-production.md); the production tools are
+indexed there.
 
 ## 4. GPU effects
 
 Two presentation-only GPU chains sit on the output layer:
 
 - **FXAA/SMAA** — the anti-aliasing passes run at the render-frame resolution
-  and are a pure output parameter; `S=1` never enters the GPU path
+  and are a pure output parameter; the pixel-perfect mode never enters the
+  GPU path
   ([gpu-aa-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/gpu-aa-design.md)).
 - **Bloom** — the soft glow of running-factory lights, shot/explosion flashes
-  and the fuel bar; a two-chain brightpass + Gaussians at quarter resolution,
-  HD only, off at `S=1`
+  and the fuel bar; a brightpass + Gaussians chain at a reduced resolution,
+  HD only, off in the pixel-perfect mode
   ([bloom-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/bloom-design.md)).
 
 Both designs carry their own gates and budgets; the measurements live in
@@ -80,7 +79,7 @@ No — the snapshot, CRC and golden sets stay byte-for-byte
 ([remaster-hd.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/remaster-hd.md) "Key principle").
 
 **Where do the HD assets live?**
-In `game-assets/hd/`, produced by the art-bank pipeline
+In the asset bank, produced by the art-bank pipeline
 ([hd-art-production.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/hd-art-production.md)).
 
 **Who designs versus implements?**
