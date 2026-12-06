@@ -33,7 +33,10 @@
 * [[HD remaster|Dev-Remaster]]
 
 **Oracles**
+* [[Cross-check|Oracle-Cross-Check]]
 * [[Oracles hub|Oracle-Hub]]
+* [[Interplay oracle|Oracle-Interplay]]
+* [[Klei oracle|Oracle-Klei]]
 
 **Reference**
 * [[Changelog|Ref-Changelog]]
