@@ -93,6 +93,6 @@ Through **Multiplayer Game → Hot Seat Game**; a local match needs no server �
 ## See also
 
 - [[Repository map|Start-Repo-Map]] — what each top-level directory is.
-- [[Player hub|Player-Hub]] — the planned player reading order.
+- [[Player hub|Player-Hub]] — the player reading order.
 - [[Developer hub|Dev-Hub]] — the developer reading paths.
 - [[Home]] — the project overview and the Snapshot.

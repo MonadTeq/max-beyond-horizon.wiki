@@ -1,0 +1,73 @@
+# Getting started
+
+For a player with a build and no repository: obtain the game, put the
+original game data in place, start the first match and find the saves. The
+release distributions and the build from source are two paths; the canon
+distinguishes them and this page routes to both.
+
+**Canon:** [README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/README.md) §Run — how to play;
+[distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) — the installer distributions;
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) — the build, the game data and the saves;
+[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1 — the project state.
+
+## 1. Getting the game
+
+A ready build arrives as a release distribution: the portable layout, the
+Windows installer and the Linux archives are specified in
+[distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) Part B and Part D. Building from source is
+the contributor path: the toolchain requirements and the build commands are
+in [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Build, and the 30-minute walkthrough is
+[[Quick start|Start-Quick-Start]].
+
+## 2. The original data
+
+The game plays the original resources, which are not in the repository: the
+required files (`MAX.RES`, the palettes, the maps and the sprites) and the
+data-directory flags are fixed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Game data.
+
+## 3. The first match
+
+The window opens on the main menu. **New Game** starts a single-player match
+against the AI; **Multiplayer Game → Hot Seat Game** starts a match for
+several people on one PC. The menu sequence, the mobilization and the landing
+point are described in
+[README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/README.md) §Run and
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Running; the modes are compared in
+[[Game modes|Player-Game-Modes]].
+
+## 4. Saves
+
+The save/load window, the slots and the file extensions, the autosave slot
+and the save directory are fixed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves; the save/load keys are catalogued in
+[control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.1.
+
+## FAQ
+
+**Do I need the original game files?**
+Yes — the data is not in the repository; the required files are listed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Game data.
+
+**Which platform is supported?**
+The Windows and Linux distributions are specified in
+[distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) Part B and Part D.
+
+**Which keys save the game?**
+The save/load keys are catalogued in
+[control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.1.
+
+**Where do saves land?**
+The save directory rule is fixed in
+[build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves.
+
+**Is the game complete?**
+The state is fixed in
+[PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1; the wiki's status line is the Snapshot on [[Home]].
+
+## See also
+
+- [[Quick start|Start-Quick-Start]] — the same path for a contributor with the repository.
+- [[Game modes|Player-Game-Modes]] — what to start after the installation.
+- [[Troubleshooting|Player-Troubleshooting]] — when a step fails.
+- [[Interface|Player-Interface]] — the screens the first match goes through.

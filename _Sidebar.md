@@ -5,7 +5,15 @@
 * [[Repository map|Start-Repo-Map]]
 
 **Player**
+* [[Combat|Player-Combat]]
+* [[Controls and hotkeys|Player-Controls]]
+* [[Economy|Player-Economy]]
+* [[Game modes|Player-Game-Modes]]
+* [[Getting started|Player-Getting-Started]]
 * [[Player hub|Player-Hub]]
+* [[Interface|Player-Interface]]
+* [[Network|Player-Network]]
+* [[Troubleshooting|Player-Troubleshooting]]
 
 **Developer**
 * [[AI as an order source|Dev-AI]]
