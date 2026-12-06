@@ -1,1 +1,1 @@
-Releases
+M.A.X. : Beyond Rust Horizon — the facts live in [docs/](https://github.com/MonadTeq/max-beyond-horizon/tree/master/docs); on divergence the canon wins. Releases: [CHANGELOG.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/CHANGELOG.md), the [release checklist](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md), [[Changelog conventions|Ref-Changelog]].
