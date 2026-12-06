@@ -36,6 +36,27 @@ every project document are in
 [style-guide.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/style-guide.md); the wiki's own language and encoding rules are in the
 [wiki design](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design.md) §1.9.
 
+## 3. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| Find a definition | [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) — the group table above |
+| Check the workspace and the binary naming | [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §2 |
+| Map a term to the code | [domain-map.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/domain-map.md) |
+| Check a unit's properties | [unit-properties.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-properties.md) |
+| See a naming decision | [unit-name-review.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-name-review.md) |
+| Use the typographic punctuation in prose | [style-guide.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/style-guide.md) |
+
+## 4. The canon behind the sections
+
+| Question | Canon | Where |
+|---|---|---|
+| The definitions | [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) | §1–§7 |
+| The terminology and the style rules | [style-guide.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/style-guide.md) | — |
+| The domain language | [domain-map.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/domain-map.md) and [object-classifier.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/object-classifier.md) | — |
+| The unit properties | [unit-properties.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-properties.md) | — |
+| The name decisions | [unit-name-review.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-name-review.md) | — |
+
 ## FAQ
 
 **Where is a term defined?**
@@ -59,9 +80,13 @@ through the canon process — the
 The "original name" versus "DSL name" distinction and the naming decisions
 are recorded in [unit-name-review.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-name-review.md).
 
+**Where do the oracle definitions live?**
+In [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) §7 — the two oracles and the trust priority.
+
 ## See also
 
 - [[Changelog conventions|Ref-Changelog]] — the version and release conventions.
 - [[Oracles hub|Oracle-Hub]] — the sources the terms come from.
 - [[Developer hub|Dev-Hub]] — the domain documents in context.
+- [[Player hub|Player-Hub]] — the terms a player meets.
 - [[Home]] — the project overview.

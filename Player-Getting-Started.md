@@ -42,6 +42,26 @@ and the save directory are fixed in
 [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves; the save/load keys are catalogued in
 [control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.1.
 
+## 5. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| Install a ready build | [distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) Part B and Part D |
+| Build from source | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Build and [[Quick start|Start-Quick-Start]] |
+| Place the original data | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Game data |
+| Start the first match | [README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/README.md) §Run |
+| Find and manage saves | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves |
+| Learn the keys before playing | [[Controls and hotkeys|Player-Controls]] |
+
+## 6. The canon behind the sections
+
+| Section | Canon | Where |
+|---|---|---|
+| Getting the game | [distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) | Part B, Part D |
+| The original data | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) | §Game data |
+| The first match | [README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/README.md) and [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) | §Run, §Running |
+| Saves | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) and [control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) | §Saves, §1.1 |
+
 ## FAQ
 
 **Do I need the original game files?**
@@ -65,6 +85,11 @@ The state is fixed in
 [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1; versions and statuses appear on the wiki only inside the
 Snapshot blocks of the four whitelisted pages, [[Home]] among them —
 [wiki-design.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/wiki-design.md) §3.5.
+
+**Where is the save/load window specified?**
+The window and its behavior are documented in
+[save-load.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/save-load.md) and its keys in
+[control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.1.
 
 ## See also
 

@@ -42,6 +42,26 @@ The report procedure and the triage are fixed in
 owner's explicit confirmation —
 [AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) rule 4.
 
+## 5. The task routes
+
+| The symptom ... | Read ... |
+|---|---|
+| The window does not open | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Game data and §Running |
+| A resolution or an option conflicts | [settings.jsonc](https://github.com/MonadTeq/max-beyond-horizon/blob/master/settings.jsonc) and [window-resolutions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/window-resolutions.md) |
+| A known gameplay or visual defect | [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §1–§5 by area |
+| Something differs from the original | [gap-report-2026-12-05.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/gap-report-2026-12-05.md) |
+| A network session fails | [[Network|Player-Network]] — the connection FAQ |
+| I want to report a defect | [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §The procedure |
+
+## 6. The canon behind the sections
+
+| Section | Canon | Where |
+|---|---|---|
+| The data and the launch | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) | §Game data, §Running, §Headless modes |
+| Options and the presentation | [settings.jsonc](https://github.com/MonadTeq/max-beyond-horizon/blob/master/settings.jsonc) and [window-resolutions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/window-resolutions.md) | — |
+| Known defects | [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md), [gap-report-2026-12-05.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/gap-report-2026-12-05.md) and [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md) | §1–§5 |
+| Reporting a defect | [qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) and [AGENTS.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/AGENTS.md) | §The procedure, rule 4 |
+
 ## FAQ
 
 **The window does not open. What do I check?**
@@ -66,6 +86,10 @@ Per the procedure in
 **Does the wiki track the defects?**
 No — the QA canon does; the wiki only routes to it —
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §4.2.
+
+**How is a reported defect prioritized?**
+The triage rules are fixed in
+[qa-backlog.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/qa/plans/qa-backlog.md) §The priority triage.
 
 ## See also
 

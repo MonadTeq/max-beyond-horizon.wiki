@@ -39,6 +39,26 @@ and what is planned are fixed in
 [PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md). The menu path for a network game
 is [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Network game.
 
+## 5. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| Start or join a network match | [protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) §2, §6 and §7 — the phases, the ticket, the handshake |
+| Understand the lobby | [lobby-ui.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/server/lobby-ui.md) §2 and §4 |
+| See what travels between the clients | [packets-quickref.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/packets-quickref.md) |
+| Follow a barrier exchange | [barrier-flow.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/barrier-flow.md) — the finite-state machine and the packet table |
+| Check what is available now | [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §2 and [client/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/README.md) §Current state of the network |
+| Save a network session | [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves — the rule that forbids it |
+
+## 6. The canon behind the sections
+
+| Section | Canon | Where |
+|---|---|---|
+| How the network works | [protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) | §1–§2 |
+| Joining a session | [protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) and [lobby-ui.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/server/lobby-ui.md) | §2, §6, §7 and §2, §4 |
+| The barriers | [barrier-flow.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/barrier-flow.md) | — |
+| Availability | [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md), [client/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/README.md) and [PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md) | §2; §Current state of the network; the host plan |
+
 ## FAQ
 
 **Do I need a server?**
@@ -60,6 +80,10 @@ The network session has no save window; the rule is fixed in
 **Where are the packets?**
 The packet-by-packet table is
 [packets-quickref.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/packets-quickref.md).
+
+**Where is the host-mode plan?**
+The P2P host architecture and its steps are fixed in
+[PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md).
 
 ## See also
 

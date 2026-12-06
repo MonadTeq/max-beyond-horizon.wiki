@@ -38,6 +38,25 @@ Versions, commit messages and the changelog format follow the compendium:
 Conventional Commits, one task per commit, history that is never rewritten —
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §5.3.
 
+## 4. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| See what changed in a version | [CHANGELOG.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/CHANGELOG.md) — the version's own section |
+| Download a build | The GitHub Releases page |
+| Understand the version scheme | [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §5.3 |
+| Follow a release to its tag | [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md) |
+| Compare the installer formats | [distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) |
+
+## 5. The canon behind the sections
+
+| Question | Canon | Where |
+|---|---|---|
+| The history | [CHANGELOG.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/CHANGELOG.md) | one section per version |
+| Versions and commit messages | [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) | §5.3 |
+| The release procedure and the gates | [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md) | — |
+| The installer decisions | [distro-installers.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/distro-installers.md) | — |
+
 ## FAQ
 
 **What changed in a version?**
@@ -62,8 +81,13 @@ The release checklist item that verifies the Snapshot, the links and the
 tombstones before a release —
 [release-checklist.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md) Gate G5.3.
 
+**May the history be rewritten?**
+No — the changelog history is never rewritten —
+[conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §5.3.
+
 ## See also
 
 - [[Glossary|Ref-Glossary]] — the version-related terms.
 - [[Developer hub|Dev-Hub]] — the release documents in context.
+- [[Getting started|Player-Getting-Started]] — how a player obtains a released build.
 - [[Home]] — the project overview and the Snapshot.

@@ -36,6 +36,27 @@ The victory conditions and the victory/defeat screen are specified in
 simulation must hold are catalogued in
 [simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md).
 
+## 5. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| Order an attack or a move | [control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) §1.2 and §2.1 |
+| See how a shot resolves | [game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §6 |
+| Move a selected group | [unit-name-group-select.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/unit-name-group-select.md) §2 |
+| Rename or number a unit | [unit-name-group-select.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/unit-name-group-select.md) §1 |
+| Know when the match ends | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) M-SP |
+| Check the invariants a battle must hold | [simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md) |
+
+## 6. The canon behind the sections
+
+| Section | Canon | Where |
+|---|---|---|
+| The orders | [control-reference.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/control-reference.md) | §1.2, §2.1 |
+| The shot and the movement | [game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) | §6, §7 |
+| Groups | [unit-name-group-select.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/analysis/unit-name-group-select.md) | §1, §2 |
+| Victory | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) | M-SP |
+| The invariants | [simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md) | Catalog |
+
 ## FAQ
 
 **How do I order an attack?**
@@ -57,6 +78,10 @@ The victory conditions are fixed in
 **What keeps the combat bit-for-bit?**
 The invariant catalog of
 [simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md).
+
+**What happens to a destroyed unit?**
+The wreck is specified together with the explosion —
+[game-mechanics.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/game-mechanics.md) §6.
 
 ## See also
 

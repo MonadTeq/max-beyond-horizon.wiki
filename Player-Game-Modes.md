@@ -42,6 +42,26 @@ are specified in
 [campaign-missions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/campaign-missions.md). The plan states what exists
 and what is missing; the wiki does not retell it.
 
+## 5. The task routes
+
+| I want to ... | Read ... |
+|---|---|
+| Start a match against the AI | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) M-SP and M-SP+ |
+| Play with several humans on one PC | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) M-HS |
+| Join a network match | [[Network|Player-Network]] |
+| Start a campaign or a scenario | [campaign-missions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/campaign-missions.md) |
+| See what all the modes share | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) Common to all modes |
+| Check the client roadmap | [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §3 |
+
+## 6. The canon behind the sections
+
+| Mode | Canon | Where |
+|---|---|---|
+| Single-player | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) | M-SP, M-SP+ |
+| Hot-seat | [plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) | M-HS |
+| Network play | [client/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/README.md) and [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) | §Current state of the network, §2 |
+| The campaign and the missions | [campaign-missions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/campaign-missions.md) | — |
+
 ## FAQ
 
 **Which mode needs no network?**
@@ -64,6 +84,10 @@ The MultiPlayerScenario category and its scope are fixed in
 The host-mode goal and its plan are fixed in
 [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §2 and
 [PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md).
+
+**What are the start phases?**
+The mobilization and the landing point are fixed in
+[plan-modes.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/plan-modes.md) M-SP+.
 
 ## See also
 
