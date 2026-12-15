@@ -13,6 +13,7 @@
 * [[Player hub|Player-Hub]]
 * [[Interface|Player-Interface]]
 * [[Network|Player-Network]]
+* [[Setup and options|Player-Setup]]
 * [[Troubleshooting|Player-Troubleshooting]]
 
 **Developer**

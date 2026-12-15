@@ -26,6 +26,7 @@ the pages route to the canon and never restate its facts.
 | Choose between the modes | [[Game modes|Player-Game-Modes]] |
 | Learn what a key or a click does | [[Controls and hotkeys|Player-Controls]] |
 | Understand a screen | [[Interface|Player-Interface]] |
+| Change the sound, video or game settings | [[Setup and options|Player-Setup]] |
 | Run the economy | [[Economy|Player-Economy]] |
 | Fight a battle | [[Combat|Player-Combat]] |
 | Play over the network | [[Network|Player-Network]] |
@@ -45,6 +46,7 @@ the pages route to the canon and never restate its facts.
 - [[Getting started|Player-Getting-Started]] — the build, the data and the first match.
 - [[Game modes|Player-Game-Modes]] — single-player, hot-seat, network and the campaign.
 - [[Interface|Player-Interface]] — the screen flow and the UI surfaces.
+- [[Setup and options|Player-Setup]] — every Setup, Preferences and Game Setup parameter.
 - [[Controls and hotkeys|Player-Controls]] — the keyboard and mouse catalogue.
 - [[Economy|Player-Economy]] — resources, production, research and upgrades.
 - [[Combat|Player-Combat]] — orders, resolution, groups and victory.
