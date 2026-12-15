@@ -225,10 +225,10 @@ The `max_app` feature set decides the artifact ([build.md](https://github.com/Mo
 
 The `[features]` block in `game-client/crates/max_app/Cargo.toml` is the
 executable source for the defaults: `default = ["sdl-from-source", "sound"]`.
-The narrative feature table in [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) records only `sdl-from-source` as
-default; the manifest is what Cargo applies, and the commands on this page follow
-it. Explicit features are combined with the defaults unless
-`--no-default-features` is passed, so the vcpkg and headless routes state it.
+The narrative feature table in [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) records the same defaults, and
+the commands on this page follow them. Explicit features are combined with the
+defaults unless `--no-default-features` is passed, so the vcpkg and headless
+routes state it.
 
 Other artifact entry points are in [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Build: the console client build
 (`cicd\scripts\build-windows-console.ps1`), the packaged UI build
