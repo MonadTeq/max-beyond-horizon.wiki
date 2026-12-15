@@ -12,9 +12,9 @@ canon, and on a divergence the canon wins.
 [conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §4.2 — the "one fact, one source" rule;
 [glossary.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/glossary.md) — the terms.
 
-> **Snapshot as of 0.1.28a** (2026-12-06): pre-alpha; single-player and
-> hot-seat playable; 1217+ tests and the golden/CRC gates green in CI; the
-> dedicated server is suspended.
+> **Snapshot as of 0.1.28a** (2026-12-06): pre-alpha; single-player, hot-seat
+> and network play in the native host mode; 1217+ tests and the golden/CRC
+> gates green in CI.
 > Canon: [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §1 and §2; the
 > [release pipeline](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/release-checklist.md).
 

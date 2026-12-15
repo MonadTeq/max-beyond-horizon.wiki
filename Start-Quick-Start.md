@@ -87,7 +87,7 @@ default; the path is configurable —
 [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Saves.
 
 **How do I play with a second human on one PC?**
-Through **Multiplayer Game → Hot Seat Game**; a local match needs no server —
+Through **Multiplayer Game → Hot Seat Game**; a local match needs no network —
 [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Running.
 
 ## See also

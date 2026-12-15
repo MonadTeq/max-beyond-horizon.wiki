@@ -65,8 +65,8 @@ without an LLM is reproducible (HR-3.4). Driver seeds are derived from
   ([simulation-invariants.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/simulation-invariants.md)).
 - Golden and CRC gates; the differential checks against the C++ headless
   ([diff-testing-headless.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/diff-testing-headless.md)).
-- The Horizon smoke run is the owner's release gate, required before every
-  release ([PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §7;
+- The native host-mode smoke run is the owner's release gate, required before
+  every release ([PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §7;
   [game-universe-stage-c.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/game-universe-stage-c.md) §6).
 
 ## FAQ

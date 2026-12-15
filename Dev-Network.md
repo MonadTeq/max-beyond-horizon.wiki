@@ -19,10 +19,9 @@ packets are the analogues, not snapshots
 ([protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) §1,
 [packets-quickref.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/packets-quickref.md)).
 
-Two planes, two channels: the WS JSON control plane (lobby sessions, tickets,
-admin events, no game data) and the ENet/UDP game channel in a star — every
-client talks only to the headless server. The channel mapping and the packet
-byte framing are fixed in
+Two channels over ENet/UDP in a host-client star: channel 0 carries the `TP`
+handshake and channel 1 the game (`APPL`) packets; every client talks to the
+host. The channel mapping and the packet byte framing are fixed in
 [protocol.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/protocol.md) §1–§3.
 
 ## 2. The packet space
@@ -38,7 +37,7 @@ per-packet direction, purpose, layout and codec entry point are in
 ## 3. Barriers
 
 The lockstep is held by the turn-start, turn-end, CRC and per-frame
-barriers. The client finite-state machine, the server arbiter's wait logic,
+barriers. The client finite-state machine, the session authority's wait logic,
 the exchange diagram and the timeout table are fixed in
 [barrier-flow.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/barrier-flow.md). Barriers repeat on retransmit and
 time out per the canon; on a timeout the team is marked eliminated
@@ -53,14 +52,13 @@ host transport, the `wire` codecs (bit-for-bit with
 `check_maxnet_boundary.sh`
 ([conventions.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/conventions.md) §2.2).
 
-## 5. Host mode and the server
+## 5. Host mode and the session authority
 
-The original's host mode (P2P) is a separate goal: host migration, quorum
-and split-brain are designed in
-[PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md). The dedicated server decision is
-fixed in [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §3.2; the server documents
-([protocol-grpc.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/server/protocol-grpc.md),
-[dedicated-server-plan.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/server/dedicated-server-plan.md)) are historical.
+The native host mode has one player as the host (the session authority and
+relay) and the rest connect directly. Host migration, quorum and split-brain
+are designed in
+[PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md). The current state is
+fixed in [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §2.
 
 ## FAQ
 

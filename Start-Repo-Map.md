@@ -72,9 +72,10 @@ The domain documents — [domain-map.md](https://github.com/MonadTeq/max-beyond-
 [unit-properties.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/unit-properties.md) — as mapped in
 [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §6.
 
-**Where did the server directory go?**
-The directory is not in the tree; the decision and the remaining artifacts
-are recorded in [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §2.
+**How do I play over the network?**
+One player hosts the match and the rest connect directly; the menu path is
+**Multiplayer Game → Host/Join Network Game** — [build.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/build.md) §Network game and
+[PLAN-host-mode.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/development/PLAN-host-mode.md).
 
 **How do I read the map when it drifts?**
 The canonical tables are the first source; on a difference the wiki is fixed

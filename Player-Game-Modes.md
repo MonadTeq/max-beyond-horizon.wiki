@@ -26,8 +26,8 @@ order, the phases and the timers are fixed in
 
 ## 3. Network play
 
-Network play goes through the dedicated server (Horizon); the original's
-host (P2P) mode is a separate goal. What is available and what is planned
+Network play uses the native host mode: one player is the host and the rest
+connect directly (Peer-to-Peer). What is available and what is planned
 are fixed in
 [client/README.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/architecture/client/README.md) §Current state of the network and
 [PLAN.md](https://github.com/MonadTeq/max-beyond-horizon/blob/master/docs/PLAN.md) §2; joining a session is [[Network|Player-Network]].
